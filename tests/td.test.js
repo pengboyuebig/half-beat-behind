@@ -528,6 +528,35 @@ test('确定性：同 seed 同指令序列得到相同状态哈希（战役 & �
   assert.notDeepEqual(scriptedRun('endless', 7), scriptedRun('endless', 8), '不同 seed 的无尽应不同');
 });
 
+test('图鉴数据齐全：每座塔 / 每种敌人都有说明与数值，页面含移动端适配与图鉴入口', () => {
+  for (const k of Object.keys(E.TOWERS)){
+    const d = E.TOWERS[k];
+    assert.ok(typeof d.desc === 'string' && d.desc.length > 0, '塔缺 desc：' + k);
+    assert.equal(d.dmg.length, 3, '塔伤害 3 级：' + k);
+    assert.equal(d.range.length, 3, '塔射程 3 级：' + k);
+    assert.equal(d.up.length, 2, '塔升级 2 次：' + k);
+  }
+  for (const k of Object.keys(E.ENEMIES)){
+    const d = E.ENEMIES[k];
+    assert.ok(typeof d.desc === 'string' && d.desc.length > 0, '敌人缺 desc：' + k);
+  }
+  // 移动端适配：视口、安全区、紧凑布局、滚动、横屏提示、触屏两段放塔
+  assert.match(HTML, /<meta name="viewport"[^>]*viewport-fit=cover/);
+  assert.match(HTML, /id="screen-help"/);
+  assert.match(HTML, /id="btnHelp"/);
+  assert.match(HTML, /id="btnBackHelp"/);
+  assert.match(HTML, /id="rotateHint"/);
+  assert.match(HTML, /id="btnRotateOk"/);
+  assert.match(HTML, /\.compact \.hud-right\{flex:1 0 100%/);
+  assert.match(HTML, /\.screen\.menu,\.screen\.panel-screen,\.screen\.result,\.screen\.pause\{[^}]*overflow-y:auto/);
+  assert.match(HTML, /touch-action:pan-y/);
+  assert.match(HTML, /pointerType === 'touch'/);
+  assert.match(HTML, /pendingPlace/);
+  assert.match(HTML, /function renderHelp\(\)/);
+  assert.match(HTML, /function updateRotateHint\(/);
+  assert.match(HTML, /a === 'help'/);
+});
+
 test('回归：贪心机器人能通关全部战役、硬核与每日三张图（数值平衡基线）', () => {
   for (let i = 0; i < 5; i++){
     const r = simulate(E, 'campaign', i);

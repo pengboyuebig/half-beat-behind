@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060822">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="version" content="0.1.0">
+<meta name="version" content="0.2.0">
 <title>慢半拍 · 萝卜防线</title>
 <style>
 :root{
@@ -29,7 +29,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--c-cyan);outline
 /* ---------- TD HUD ---------- */
 #hud{position:absolute;inset:0;pointer-events:none;z-index:3;
   padding:calc(var(--u)*12 + env(safe-area-inset-top,0px)) calc(var(--u)*12) calc(var(--u)*10 + env(safe-area-inset-bottom,0px))}
-.hud-top{display:flex;align-items:center;gap:calc(var(--u)*6)}
+.hud-top{display:flex;align-items:center;flex-wrap:wrap;gap:calc(var(--u)*6);row-gap:calc(var(--u)*5)}
 .hud-chip{display:inline-flex;align-items:center;gap:.3em;border-radius:99em;padding:.26em .72em;font-size:.92em;font-weight:800;background:rgba(10,15,42,.76);border:1px solid rgba(140,175,255,.28);white-space:nowrap;font-variant-numeric:tabular-nums;box-shadow:0 .2em .8em rgba(0,0,0,.3)}
 .hud-chip.coin{color:#ffd166}
 .hud-chip.coin i{font-style:normal;font-size:.95em}
@@ -46,9 +46,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--c-cyan);outline
 .tip{position:absolute;left:50%;bottom:calc(var(--u)*132 + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:max-content;max-width:88%;
   background:rgba(10,14,40,.86);border:1px solid rgba(120,200,255,.4);border-radius:99em;padding:.55em 1.25em;
   font-size:.96em;font-weight:700;color:#d9f4ff;letter-spacing:.03em;text-align:center;line-height:1.35;
-  box-shadow:0 0 1.4em rgba(60,170,255,.25);animation:chipIn .3s ease both;white-space:normal}
-.tinfo{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--u)*90 + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:calc(var(--u)*6);
-  padding:.42em .64em;border-radius:1em;background:rgba(10,14,40,.94);border:1px solid rgba(140,175,255,.36);pointer-events:auto;font-size:.86em;white-space:nowrap;
+  box-shadow:0 0 1.4em rgba(60,170,255,.25);animation:tipIn .3s ease both;white-space:normal}
+@keyframes tipIn{from{opacity:0;transform:translate(-50%,6px) scale(.94)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+.tinfo{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--u)*90 + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:calc(var(--u)*6);
+  max-width:94%;padding:.42em .64em;border-radius:1em;background:rgba(10,14,40,.94);border:1px solid rgba(140,175,255,.36);pointer-events:auto;font-size:.86em;white-space:nowrap;
   box-shadow:0 .4em 1.4em rgba(0,0,0,.45)}
 .tinfo b{font-weight:800;color:#eaf2ff}
 .tinfo .lv{color:#ffd166;font-size:.9em;margin-left:.1em}
@@ -80,6 +81,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--c-cyan);outline
   padding:calc(var(--u)*30 + env(safe-area-inset-top,0px)) calc(var(--u)*26) calc(var(--u)*30 + env(safe-area-inset-bottom,0px))}
 .screen > *{position:relative;z-index:1}
 .screen .aurora{position:absolute;inset:-12%;z-index:0;pointer-events:none}
+.screen.menu,.screen.panel-screen,.screen.result,.screen.pause{overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}
+.screen.menu > *,.screen.panel-screen > *,.screen.result > *,.screen.pause > *{flex-shrink:0}
+.screen.result,.screen.pause{justify-content:flex-start}
+.screen.menu > .aurora,.screen.panel-screen > .aurora,.screen.result > .aurora,.screen.pause > .aurora{inset:0;overflow:hidden}
 .aurora::before,.aurora::after{content:'';position:absolute;width:64%;padding-bottom:64%;border-radius:50%;filter:blur(38px);opacity:.5}
 .aurora::before{left:2%;top:2%;background:radial-gradient(circle,rgba(110,90,255,.6),rgba(110,90,255,0) 70%);animation:driftA 14s ease-in-out infinite alternate}
 .aurora::after{right:0;bottom:4%;background:radial-gradient(circle,rgba(45,200,255,.45),rgba(45,200,255,0) 70%);animation:driftB 17s ease-in-out infinite alternate}
@@ -194,7 +199,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--c-cyan);outline
 .sc-new{font-size:.64em;font-weight:800;color:#06122a;background:linear-gradient(95deg,#7ef6ff,#8f7bff);border-radius:99em;padding:.16em .6em;letter-spacing:.06em;animation:newPulse 1.8s ease-in-out infinite}
 .panel-foot{font-size:.85em;color:var(--dim);letter-spacing:.04em;margin-top:auto;padding-bottom:.4em}
 
-.ach-list{width:100%;display:flex;flex-direction:column;gap:.46em;margin-top:.3em;overflow-y:auto;padding-bottom:.4em;scrollbar-width:none}
+.ach-list{width:100%;display:flex;flex-direction:column;gap:.46em;margin-top:.3em;padding-bottom:.4em;scrollbar-width:none}
 .ach-list::-webkit-scrollbar,.stage-list::-webkit-scrollbar{display:none}
 .ach-item{display:flex;align-items:center;gap:.72em;padding:.56em .78em;border-radius:.95em;background:rgba(120,150,255,.06);border:1px solid rgba(140,175,255,.15);opacity:.6;flex:none;animation:cardIn .3s ease both}
 .ach-item.got{opacity:1;border-color:rgba(255,209,102,.42);background:linear-gradient(180deg,rgba(255,209,102,.12),rgba(255,209,102,.04))}
@@ -218,7 +223,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--c-cyan);outline
 
 /* ---------- result ---------- */
 .screen.result{background:radial-gradient(120% 90% at 50% 38%,rgba(16,22,62,.86) 0%,rgba(4,6,22,.95) 72%)}
-.result-card{position:relative;z-index:1;width:min(100%,26em);display:flex;flex-direction:column;align-items:center;gap:.36em;
+.result-card{position:relative;z-index:1;width:min(100%,26em);display:flex;flex-direction:column;align-items:center;gap:.36em;margin:auto;
   padding:1.45em 1.15em 1.2em;border-radius:1.7em;background:linear-gradient(180deg,rgba(24,30,70,.82),rgba(10,13,38,.92));
   border:1px solid rgba(140,175,255,.24);box-shadow:0 .9em 3em rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08);overflow:hidden}
 .result-card::before{content:'';position:absolute;left:16%;right:16%;top:0;height:2px;background:linear-gradient(90deg,transparent,#7ef6ff,#c08bff,transparent);opacity:.85}
@@ -259,7 +264,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--c-cyan);outline
 
 /* ---------- pause ---------- */
 .screen.pause{background:rgba(4,6,22,.72)}
-.pause-card{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;padding:1.55em 1.7em 1.35em;border-radius:1.6em;
+.pause-card{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;margin:auto;padding:1.55em 1.7em 1.35em;border-radius:1.6em;
   background:linear-gradient(180deg,rgba(24,30,70,.9),rgba(10,13,38,.94));border:1px solid rgba(140,175,255,.26);
   box-shadow:0 1em 3em rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08);animation:cardIn .24s ease both}
 .pause-card::before{content:'';position:absolute;left:18%;right:18%;top:0;height:2px;background:linear-gradient(90deg,transparent,#7ef6ff,#c08bff,transparent);opacity:.8}
@@ -268,6 +273,43 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--c-cyan);outline
 
 #toast{position:absolute;left:50%;bottom:calc(var(--u)*100);transform:translate(-50%,14px);z-index:9;background:rgba(14,19,50,.95);border:1px solid rgba(150,185,255,.4);color:#e6ecff;font-size:1.02em;font-weight:600;padding:.6em 1.3em;border-radius:99em;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;white-space:nowrap;max-width:88%;overflow:hidden;text-overflow:ellipsis;box-shadow:0 .5em 1.6em rgba(0,0,0,.45)}
 #toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- 玩法图鉴 ---------- */
+.menu-corner.left{left:calc(var(--u)*18);right:auto}
+.help-body{width:100%;display:flex;flex-direction:column;gap:.55em;margin-top:.35em;text-align:left}
+.help-h{font-size:1.04em;font-weight:800;color:#bfe6ff;letter-spacing:.08em;margin-top:.35em;flex:none}
+.help-p{font-size:.86em;color:#a9b6e8;line-height:1.55;flex:none}
+.help-card{display:flex;align-items:flex-start;gap:.72em;padding:.58em .8em;border-radius:1em;background:rgba(120,150,255,.07);border:1px solid rgba(140,175,255,.18);flex:none;animation:cardIn .3s ease both}
+.help-ic{flex:none;width:2.3em;height:2.3em;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.05em;background:rgba(8,12,34,.82);border:1px solid currentColor}
+.help-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:.14em}
+.help-main b{font-size:1em;color:#eaf2ff}
+.help-main small{font-size:.8em;color:#a9b6e8;line-height:1.45}
+.help-stats{display:flex;flex-wrap:wrap;gap:.32em .5em;font-size:.76em;color:#c4d0f7;font-variant-numeric:tabular-nums}
+.help-stats span{background:rgba(10,15,42,.6);border-radius:99em;padding:.14em .62em;border:1px solid rgba(140,175,255,.16);white-space:nowrap}
+
+/* ---------- 移动端适配（窄屏 / 触屏） ---------- */
+.touch .menu-corner{min-height:2.4em}
+.touch .hb{font-size:.92em;padding:.56em .8em;min-height:2.5em;min-width:2.7em}
+.touch .tinbtn{padding:.6em .8em}
+.touch .tbtn{min-height:calc(var(--u)*74)}
+.compact .hud-top{gap:calc(var(--u)*5);row-gap:calc(var(--u)*6)}
+.compact .hud-chip{font-size:.9em;padding:.3em .64em}
+.compact .hud-chip.life{font-size:.84em}
+.compact .hud-right{flex:1 0 100%;justify-content:flex-end;margin-left:0}
+.compact .hb{font-size:1em;padding:.58em .85em;min-height:2.6em;min-width:2.8em}
+.compact .tinbtn{padding:.6em .78em}
+.compact .tbtn{font-size:.86em;min-height:calc(var(--u)*74)}
+.compact .tbtn.wavebtn{width:calc(var(--u)*98)}
+.compact .tinfo{font-size:.92em}
+.compact .tip{font-size:.9em;bottom:calc(var(--u)*158 + env(safe-area-inset-bottom,0px))}
+.compact .waveline{margin-top:.3em}
+.compact .menu-corner{font-size:1em;padding:.6em 1em;min-height:2.6em}
+#rotateHint{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:rgba(4,6,22,.95);color:#e8ecff;font-size:15px;line-height:1.5}
+#rotateHint.show{display:flex}
+#rotateHint .rh-ic{font-size:42px;line-height:1;color:#7ef6ff;animation:rotHint 1.9s ease-in-out infinite}
+@keyframes rotHint{0%,20%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}
+#rotateHint p{max-width:22em;color:#c3d0ff}
+#rotateHint button{font:inherit;font-weight:800;color:#e4edff;background:rgba(120,150,255,.14);border:1px solid rgba(140,180,255,.4);border-radius:99em;padding:.7em 1.4em;cursor:pointer}
 
 /* reduced motion toggle (class on #stage) */
 #stage.reduce-motion *, #stage.reduce-motion *::before, #stage.reduce-motion *::after{animation:none!important;transition:none!important}
@@ -305,6 +347,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--c-cyan);outline
   <!-- 主菜单 -->
   <div id="screen-menu" class="screen menu">
     <div class="aurora" aria-hidden="true"></div>
+    <button class="menu-corner left" id="btnHelp" aria-label="玩法说明"><span class="gear">?</span>玩法</button>
     <button class="menu-corner" id="btnSettings" aria-label="设置"><span class="gear">⚙</span>设置</button>
     <div class="t-top">
       <div class="logo">萝卜慢半拍</div>
@@ -324,7 +367,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--c-cyan);outline
       </div>
       <div class="bestline">星章 <b id="medalInfo">★ 0 / 15</b> · 最佳 <b id="bestTitle">—</b></div>
       <div class="hint">Enter 进入战役 · 选塔放格 · 塔打的是敌人下一拍的位置</div>
-      <div class="verline" id="verTag">v0.1.0</div>
+      <div class="verline" id="verTag">v0.2.0</div>
     </div>
   </div>
 
@@ -360,7 +403,17 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--c-cyan);outline
       <div class="set-item"><span class="set-ic">动</span><span class="set-main"><b>减弱动态</b><small>关闭震屏、闪光与界面动画</small></span><button class="toggle" id="setMotion" role="switch" aria-checked="false">关</button></div>
       <div class="set-item"><span class="set-ic">清</span><span class="set-main"><b>清除存档</b><small>关卡进度、星章、成就与全部最佳纪录</small></span><button class="btn danger" id="btnResetSave">清除</button></div>
     </div>
-    <div class="panel-foot">慢半拍 · 萝卜防线 <span id="setVer">v0.1.0</span> · 单文件离线可玩 · 无数据上传</div>
+    <div class="panel-foot">慢半拍 · 萝卜防线 <span id="setVer">v0.2.0</span> · 单文件离线可玩 · 无数据上传</div>
+  </div>
+
+  <!-- 玩法图鉴 -->
+  <div id="screen-help" class="screen panel-screen hidden">
+    <div class="aurora" aria-hidden="true"></div>
+    <div class="panel-top"><button class="btn ghost small" id="btnBackHelp">‹ 返回</button></div>
+    <div class="panel-title">玩法图鉴</div>
+    <div class="panel-sub">慢半拍规则 · 四塔 · 六敌 · 计分</div>
+    <div class="help-body" id="helpBody"></div>
+    <div class="panel-foot">放塔 → 出击 → 一拍拍推进 · 塔锁定后下一拍才落伤</div>
   </div>
 
   <!-- 结算 -->
@@ -404,6 +457,12 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--c-cyan);outline
   <div id="toast"></div>
 </div>
 
+<div id="rotateHint" role="dialog" aria-label="横屏提示">
+  <div class="rh-ic">▯</div>
+  <p>竖屏游玩体验更好：把手机转回竖屏，萝卜防线会铺满整块屏幕。</p>
+  <button id="btnRotateOk" type="button">仍然横屏游玩</button>
+</div>
+
 <script>
 /* =========================================================
    ENGINE — 纯回合制塔防逻辑，不依赖 DOM，可在 Node 中直接测试与跑机器人
@@ -434,12 +493,12 @@ function hashStr(s){
 
 /* ---------------- 数值表 ---------------- */
 const ENEMIES = {
-  bug:   { name: '呆虫', hp: 60,    spd: 1.0,  armor: 0,  bite: 1, coin: 12,  r: 0.28, col: '#7ef6ff', shape: 'bug' },
-  hare:  { name: '疾兔', hp: 70,    spd: 2.0,  armor: 0,  bite: 1, coin: 16,  r: 0.25, col: '#ffd166', shape: 'hare' },
-  shell: { name: '甲壳', hp: 170,   spd: 0.75, armor: 6,  bite: 2, coin: 26,  r: 0.36, col: '#b8c4d6', shape: 'shell' },
-  fly:   { name: '飞碟', hp: 55,    spd: 1.4,  armor: 0,  bite: 1, coin: 20,  r: 0.26, col: '#ff86ac', fly: true, shape: 'fly' },
-  mist:  { name: '雾魅', hp: 120,   spd: 1.0,  armor: 2,  bite: 2, coin: 24,  r: 0.32, col: '#c58bff', split: 2, shape: 'mist' },
-  boss:  { name: '大嘴', hp: 800,  spd: 0.6,  armor: 10, bite: 5, coin: 120, r: 0.48, col: '#ff5c8a', boss: true, shape: 'boss' }
+  bug:   { name: '呆虫', hp: 60,    spd: 1.0,  armor: 0,  bite: 1, coin: 12,  r: 0.28, col: '#7ef6ff', shape: 'bug',   desc: '基础杂兵，独行慢走，漏过一只咬 1 口' },
+  hare:  { name: '疾兔', hp: 70,    spd: 2.0,  armor: 0,  bite: 1, coin: 16,  r: 0.25, col: '#ffd166', shape: 'hare',  desc: '高速前锋，两拍跨两格，容易溜过防线' },
+  shell: { name: '甲壳', hp: 170,   spd: 0.75, armor: 6,  bite: 2, coin: 26,  r: 0.36, col: '#b8c4d6', shape: 'shell', desc: '厚甲慢速，普通攻击被减伤，用电弧无视护甲' },
+  fly:   { name: '飞碟', hp: 55,    spd: 1.4,  armor: 0,  bite: 1, coin: 20,  r: 0.26, col: '#ff86ac', fly: true, shape: 'fly', desc: '飞行：从入口直线飞向萝卜，不走路径' },
+  mist:  { name: '雾魅', hp: 120,   spd: 1.0,  armor: 2,  bite: 2, coin: 24,  r: 0.32, col: '#c58bff', split: 2, shape: 'mist', desc: '死亡时分裂成 2 只半血的小呆虫' },
+  boss:  { name: '大嘴', hp: 800,  spd: 0.6,  armor: 10, bite: 5, coin: 120, r: 0.48, col: '#ff5c8a', boss: true, shape: 'boss', desc: '高血厚甲的首领，漏过一只会咬掉 5 口' }
 };
 
 const TOWERS = {
@@ -1050,7 +1109,7 @@ function stateHash(m){
 'use strict';
 const $ = id => document.getElementById(id);
 const stageEl = $('stage'), canvas = $('game'), ctx = canvas.getContext('2d');
-const VERSION = '0.1.0';
+const VERSION = '0.2.0';
 const SAVE_KEY = 'hbb_td_v1';
 const MUTE_KEY = 'hbb_td_mute';
 const BEAT_BASE = 0.46;
@@ -1068,7 +1127,8 @@ const sharebox = $('sharebox'), shareText = $('shareText'), toastEl = $('toast')
 const btnAgain = $('btnAgain'), btnRetry = $('btnRetry'), btnBack = $('btnBack');
 const resStarsEl = $('resStars'), resultCardEl = $('resultCard'), setVerEl = $('setVer');
 const stagesBar = $('stagesBar'), achBar = $('achBar'), campBar = $('campBar');
-const screens = { menu: $('screen-menu'), stages: $('screen-stages'), ach: $('screen-ach'), settings: $('screen-settings'), result: $('screen-result'), pause: $('screen-pause') };
+const screens = { menu: $('screen-menu'), stages: $('screen-stages'), ach: $('screen-ach'), settings: $('screen-settings'), help: $('screen-help'), result: $('screen-result'), pause: $('screen-pause') };
+const rotateHintEl = $('rotateHint');
 
 /* ---------------- 成就 & 存档 ---------------- */
 const ACHS = [
@@ -1141,13 +1201,13 @@ let resultActions = null;
 let prePauseMode = null;
 let speed = 1;
 let beatAcc = 0, beatT = 1, lastTs = 0, visT = 0;
-let selectedType = null, selectedTowerId = null, hoverCell = null;
+let selectedType = null, selectedTowerId = null, hoverCell = null, pendingPlace = null;
 let curH = 960, boardY = 96;
 let view = { s: 1, oy: 0, sw: 540, sh: 960, dpr: 1 };
 let bgCanvas = null, bgStars = [];
 let parts = [], rings = [], floats = [], tracers = [];
 let flash = 0, shake = 0;
-let numAnim = null, resetArm = false, resetArmTimer = 0, toastTimer = 0;
+let numAnim = null, resetArm = false, resetArmTimer = 0, toastTimer = 0, rotateDismissed = false;
 
 /* ---------------- 音效（全部 WebAudio 合成） ---------------- */
 const Sfx = (() => {
@@ -1421,6 +1481,18 @@ function refreshView(){
   prepBg(curH, themeOf());
 }
 
+function isTouchDevice(){
+  return (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || (navigator.maxTouchPoints || 0) > 0;
+}
+function updateRotateHint(vw, vh){
+  const coarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  const landscapePhone = vw > vh && vh < 520 && coarse;
+  if (!landscapePhone) rotateDismissed = false;
+  const show = landscapePhone && !rotateDismissed;
+  rotateHintEl.classList.toggle('show', show);
+  if (show && mode === 'playing') pauseRun();
+}
+
 function doLayout(){
   const vw = window.innerWidth, vh = window.innerHeight;
   const portrait = (vw / vh) < 0.62;
@@ -1428,9 +1500,13 @@ function doLayout(){
   if (portrait){ sw = vw; sh = vh; }
   else { sh = vh; sw = Math.min(vw, Math.round(vh * 9 / 16)); }
   stageEl.classList.toggle('framed', !portrait);
+  stageEl.classList.toggle('compact', sw >= 300 && sw < 480);
+  stageEl.classList.toggle('touch', isTouchDevice());
   stageEl.style.width = sw + 'px';
   stageEl.style.height = sh + 'px';
   stageEl.style.setProperty('--u', (sw / 540) + 'px');
+  const baseFs = sw / 540 * 16;
+  stageEl.style.fontSize = (sw < 300 ? baseFs : Math.min(24, Math.max(13, baseFs))) + 'px';
   const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
   canvas.width = Math.max(1, Math.round(sw * dpr));
   canvas.height = Math.max(1, Math.round(sh * dpr));
@@ -1439,6 +1515,7 @@ function doLayout(){
   boardY = clamp(Math.round((curH - BOARD_H) / 2 + 14), 88, Math.max(88, curH - BOARD_H - 104));
   if (mode === 'demo') newDemo();
   refreshView();
+  updateRotateHint(vw, vh);
 }
 
 /* ---------------- 坐标换算 ---------------- */
@@ -1458,7 +1535,7 @@ canvas.addEventListener('pointerdown', e => {
   if (mode !== 'playing' || !m) return;
   const p = toLogical(e.clientX, e.clientY);
   const cell = toCell(p.x, p.y);
-  if (cell) handleCell(cell.c, cell.r);
+  if (cell) handleCell(cell.c, cell.r, e.pointerType === 'touch' || e.pointerType === 'pen');
 });
 canvas.addEventListener('pointermove', e => {
   if (e.pointerType !== 'mouse' || mode !== 'playing') return;
@@ -1507,21 +1584,31 @@ function selectTowerType(k){
   if (mode !== 'playing' || !m) return;
   selectedType = (selectedType === k) ? null : k;
   selectedTowerId = null;
+  pendingPlace = null;
   Sfx.click();
   updateTowerBar();
 }
-function handleCell(c, r){
+function handleCell(c, r, byTouch){
   if (!m || mode !== 'playing' || m.status !== 'playing') return;
   const tw = towerAt(m, c, r);
   if (selectedType){
-    if (tw){ selectedType = null; selectedTowerId = tw.id; Sfx.click(); return; }
-    if (!canPlace(m, c, r)){ Sfx.err(); toast('这里放不了塔'); return; }
-    if (m.coins < TOWERS[selectedType].cost){ Sfx.err(); toast('金币不足'); return; }
+    if (tw){ selectedType = null; pendingPlace = null; selectedTowerId = tw.id; Sfx.click(); return; }
+    if (!canPlace(m, c, r)){ pendingPlace = null; Sfx.err(); toast('这里放不了塔'); return; }
+    if (m.coins < TOWERS[selectedType].cost){ pendingPlace = null; Sfx.err(); toast('金币不足'); return; }
+    if (byTouch && !(pendingPlace && pendingPlace.c === c && pendingPlace.r === r)){
+      pendingPlace = { c, r };
+      selectedTowerId = null;
+      Sfx.click();
+      toast('再点一次这里放下 · 已预览射程');
+      return;
+    }
     placeTower(m, c, r, selectedType);
+    pendingPlace = null;
     drainEvents();
     if (m.coins < TOWERS[selectedType].cost) selectedType = null;
     return;
   }
+  pendingPlace = null;
   if (tw){ selectedTowerId = tw.id; Sfx.click(); return; }
   const rk = rockAt(m, c, r);
   if (rk){ toast('障碍物 · 生命 ' + Math.ceil(rk.hp) + ' · 拆掉得 ' + rk.coin + ' 金'); return; }
@@ -1545,7 +1632,7 @@ function doSell(){
 function doWaveClick(){
   if (!m || mode !== 'playing' || m.status !== 'playing') return;
   if (m.phase === 'build'){
-    if (startWave(m)){ selectedType = null; drainEvents(); }
+    if (startWave(m)){ selectedType = null; pendingPlace = null; drainEvents(); }
   } else {
     cycleSpeed();
   }
@@ -1606,7 +1693,7 @@ function startRun(kind, stageIdx){
   current = { kind, stageIdx: cfg.stageIdx ?? idx, cfg };
   mode = 'playing';
   beatAcc = 0; beatT = 1; speed = 1;
-  selectedType = null; selectedTowerId = null; hoverCell = null;
+  selectedType = null; selectedTowerId = null; hoverCell = null; pendingPlace = null;
   parts = []; rings = []; floats = []; tracers = []; flash = 0; shake = 0; numAnim = null;
   tipEl.classList.add('hidden');
   menuView = 'menu';
@@ -1614,6 +1701,7 @@ function startRun(kind, stageIdx){
   updateTowerBar();
   refreshView();
   updateHud();
+  if (rotateHintEl.classList.contains('show')) pauseRun();
 }
 
 function pauseRun(){
@@ -1630,7 +1718,7 @@ function resumeRun(){
 function goMenu(){
   mode = 'demo'; m = null; current = null; prePauseMode = null;
   menuView = 'menu'; resultActions = null; numAnim = null;
-  selectedType = null; selectedTowerId = null; hoverCell = null;
+  selectedType = null; selectedTowerId = null; hoverCell = null; pendingPlace = null;
   tipEl.classList.add('hidden'); towerInfo.classList.add('hidden');
   parts = []; rings = []; floats = []; tracers = []; flash = 0; shake = 0;
   newDemo();
@@ -1654,6 +1742,39 @@ function openSettings(){
   menuView = 'settings'; renderSettings();
   showScreen('settings');
 }
+function openHelp(){
+  if (mode !== 'demo') return;
+  menuView = 'help'; renderHelp();
+  showScreen('help');
+}
+function renderHelp(){
+  const box = $('helpBody');
+  if (!box) return;
+  const parts = [];
+  parts.push('<div class="help-h">怎么玩 · 慢半拍</div>');
+  parts.push('<div class="help-p">每拍顺序：① 结算上一拍锁定的攻击 → ② 敌人前进一格 → ③ 出怪 → ④ 塔锁定下一拍的目标 → ⑤ 清波判定。新放或刚升级的塔要下一拍才就绪；锁定后也要再等一拍才落伤。射程内没有敌人时，塔会顺手拆掉最近的石头换金币。漏怪会让萝卜按敌人的「咬」掉血，清完所有波次即通关。</div>');
+  const touchTip = isTouchDevice()
+    ? '触屏操作：点下方选塔 → 点空地预览射程 → 再点同一格放下；点已有塔可升级或出售。'
+    : '操作：点下方选塔再点路边空地放下；点已有塔可升级或出售。';
+  parts.push('<div class="help-p">' + touchTip + ' 快捷键：1–4 选塔 · Space 出击 · F 倍速 · P/Esc 暂停 · M 静音。</div>');
+  parts.push('<div class="help-h">四座塔</div>');
+  Object.keys(TOWERS).forEach(k => {
+    const d = TOWERS[k];
+    parts.push('<div class="help-card"><span class="help-ic" style="color:' + d.col + '">' + d.icon + '</span><span class="help-main"><b>' + d.name + '</b>'
+      + '<span class="help-stats"><span>造价 ' + d.cost + '</span><span>伤害 ' + d.dmg.join(' / ') + '</span><span>射程 ' + d.range.join(' / ') + '</span><span>' + (d.period === 1 ? '每拍' : '每 2 拍') + '</span><span>升级 ' + d.up.join(' / ') + '</span></span>'
+      + '<small>' + d.desc + '</small></span></div>');
+  });
+  parts.push('<div class="help-h">六种敌人</div>');
+  Object.keys(ENEMIES).forEach(k => {
+    const d = ENEMIES[k];
+    parts.push('<div class="help-card"><span class="help-ic" style="color:' + d.col + '">' + d.name.slice(0, 1) + '</span><span class="help-main"><b>' + d.name + '</b>'
+      + '<span class="help-stats"><span>生命 ' + d.hp + '</span><span>速度 ' + d.spd + ' 格/拍</span><span>护甲 ' + d.armor + '</span><span>咬 ' + d.bite + '</span><span>赏金 ' + d.coin + '</span></span>'
+      + '<small>' + d.desc + '</small></span></div>');
+  });
+  parts.push('<div class="help-h">计分与评级</div>');
+  parts.push('<div class="help-p">总分 = 萝卜剩余生命 × 200 + 结余金币（向下取整）+ 击杀赏金；每清一波额外得 40 + 12 × 波数 金币。评级：S ≥ 基准分 par · A ≥ 77% · B ≥ 55% · C 其余；战役按 S/A/B/C 发 3/2/1/0 星章。</div>');
+  box.innerHTML = parts.join('');
+}
 function renderSettings(){
   const sEl = $('setSound'), mEl = $('setMotion');
   const sndOn = !Sfx.muted;
@@ -1673,7 +1794,7 @@ function refreshMenu(){
   const dstage = STAGES[dailyStageFor(todayStr())];
   $('campProg').textContent = clearedCount() + ' / ' + STAGES.length + ' 关';
   if (campBar) campBar.style.width = (clearedCount() / STAGES.length * 100) + '%';
-  $('endlessBest').textContent = save.endless.bestWave > 0 ? '最佳 第 ' + save.endless.bestWave + ' 波' : '最佳 —';
+  $('endlessBest').textContent = save.endless.bestWave > 0 ? '第 ' + save.endless.bestWave + ' 波 · ' + (save.endless.best || 0) + ' 分' : '最佳 —';
   $('dailyInfo').textContent = dstage.name + (save.daily.best > 0 ? ' · 今日最佳 ' + save.daily.best : ' · 0 点刷新');
   $('hardInfo').textContent = save.hard.cleared ? '已通关 · 最佳 ' + save.hard.best : '未通关';
   $('achInfo').textContent = Object.keys(save.ach).length + ' / ' + ACHS.length + ' 已达成';
@@ -1755,6 +1876,7 @@ function verdictText(){
 
 function showResult(){
   if (!m || !current) return;
+  ensureDailyFresh();
   const cfg = current.cfg, kind = current.kind;
   const sc = scoreOf(m), won = m.status === 'won';
   const rating = ratingFor(sc, cfg.par);
@@ -1775,7 +1897,6 @@ function showResult(){
       awardAch('first_clear', unlockedAch);
       if (m.carrotHp >= m.carrotMax) awardAch('no_leak', unlockedAch);
     }
-    if (m.rocks.every(rk => !rk.alive)) awardAch('rock_all', unlockedAch);
   } else if (kind === 'endless'){
     if (sc > save.endless.best) save.endless.best = sc;
     if (waves > (save.endless.bestWave || 0)) save.endless.bestWave = waves;
@@ -1783,13 +1904,13 @@ function showResult(){
     if (waves >= 10) awardAch('endless_10', unlockedAch);
     if (waves >= 20) awardAch('endless_20', unlockedAch);
   } else if (kind === 'daily'){
-    ensureDailyFresh();
     if (sc > save.daily.best) save.daily.best = sc;
     if (won) awardAch('daily_done', unlockedAch);
   } else {
     if (sc > save.hard.best) save.hard.best = sc;
     if (won){ save.hard.cleared = true; awardAch('hard_clear', unlockedAch); }
   }
+  if (m.rocks.length && m.rocks.every(rk => !rk.alive)) awardAch('rock_all', unlockedAch);
   if (won && rating === 'S' && (kind === 'campaign' || kind === 'daily' || kind === 'hard')) awardAch('s_rank', unlockedAch);
   if (STAGES.every(st => (save.stages[st.id] || {}).cleared)) awardAch('all_clear', unlockedAch);
   if (STAGES.every(st => ((save.stages[st.id] || {}).medal || 0) === 3)) awardAch('all_s', unlockedAch);
@@ -1871,7 +1992,7 @@ function showResult(){
   }
 
   mode = 'result';
-  selectedType = null; selectedTowerId = null;
+  selectedType = null; selectedTowerId = null; pendingPlace = null; hoverCell = null;
   showScreen('result'); showHud(true);
 }
 
@@ -2000,8 +2121,10 @@ function updateTowerInfo(){
 
 function updateTip(){
   let msg = '';
-  if (mode === 'playing' && current && current.kind === 'campaign' && current.stageIdx === 0 && !save.tut && m){
-    if (m.wave === 0 && m.towers.length === 0) msg = '① 点下方选一座塔，再点路边空地放下去';
+  if (mode === 'playing' && m && pendingPlace){
+    msg = '再点一次这里放下 · 已预览射程';
+  } else if (mode === 'playing' && current && current.kind === 'campaign' && current.stageIdx === 0 && !save.tut && m){
+    if (m.wave === 0 && m.towers.length === 0) msg = isTouchDevice() ? '① 点下方选塔 → 点空地预览射程 → 再点一次放下' : '① 点下方选一座塔，再点路边空地放下去';
     else if (m.wave === 0 && m.phase === 'build') msg = '② 塔慢半拍：下一拍才开火。准备好了就点「出击」';
     else if (m.phase === 'running' && m.wave <= 1) msg = '③ 射程内没有怪时，塔会顺手拆掉障碍换金币';
     else if (m.wave === 1 && m.phase === 'build' && m.towers.length < 3) msg = '④ 新赚的金币可以继续放塔，或点塔升级';
@@ -2285,12 +2408,16 @@ function drawGame(s, bt){
   const sel = s.towers.find(tw => tw.id === selectedTowerId);
   if (sel && mode === 'playing') drawRange(sel.c, sel.r, TOWERS[sel.type].range[sel.level], TOWERS[sel.type].col, 0.9);
 
-  if (mode === 'playing' && selectedType && hoverCell && canPlace(s, hoverCell.c, hoverCell.r)){
-    const ok = s.coins >= TOWERS[selectedType].cost;
-    drawRange(hoverCell.c, hoverCell.r, TOWERS[selectedType].range[0], TOWERS[selectedType].col, ok ? 0.8 : 0.3);
-    ctx.save(); ctx.globalAlpha = ok ? 0.55 : 0.25;
-    drawTowerAt(gx(hoverCell.c + 0.5), gy(hoverCell.r + 0.5), selectedType, 0, false);
-    ctx.restore();
+  if (mode === 'playing' && selectedType){
+    const ghost = pendingPlace || hoverCell;
+    if (ghost && canPlace(s, ghost.c, ghost.r)){
+      const ok = s.coins >= TOWERS[selectedType].cost;
+      const strong = ghost === pendingPlace;
+      drawRange(ghost.c, ghost.r, TOWERS[selectedType].range[0], TOWERS[selectedType].col, ok ? (strong ? 1 : 0.8) : 0.3);
+      ctx.save(); ctx.globalAlpha = ok ? (strong ? 0.85 : 0.55) : 0.25;
+      drawTowerAt(gx(ghost.c + 0.5), gy(ghost.r + 0.5), selectedType, 0, false);
+      ctx.restore();
+    }
   }
 
   for (const tw of s.towers) drawTowerAt(gx(tw.c + 0.5), gy(tw.r + 0.5), tw.type, tw.level, tw.id === selectedTowerId);
@@ -2412,6 +2539,9 @@ bind('btnDaily', () => startRun('daily'));
 bind('btnHard', () => startRun('hard'));
 bind('btnAch', openAch);
 bind('btnSettings', openSettings);
+bind('btnHelp', openHelp);
+bind('btnBackHelp', goMenu);
+bind('btnRotateOk', () => { rotateDismissed = true; rotateHintEl.classList.remove('show'); doLayout(); });
 bind('btnBackSettings', goMenu);
 bind('btnBackStages', goMenu);
 bind('btnBackAch', goMenu);
@@ -2465,6 +2595,7 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('resize', doLayout);
 window.addEventListener('orientationchange', () => setTimeout(doLayout, 120));
+if (window.visualViewport) window.visualViewport.addEventListener('resize', doLayout);
 
 $('verTag').textContent = 'v' + VERSION;
 if (setVerEl) setVerEl.textContent = 'v' + VERSION;
@@ -2487,6 +2618,7 @@ if (DBG.auto){
   else if (/^s[1-5]$/.test(a)) startRun('campaign', +a[1] - 1);
   else if (a === 'stages') openStages();
   else if (a === 'ach') openAch();
+  else if (a === 'help') openHelp();
 }
 
 requestAnimationFrame(frame);
