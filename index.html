@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060822">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="version" content="0.2.0">
+<meta name="version" content="0.3.0">
 <title>慢半拍 · 萝卜防线</title>
 <style>
 :root{
@@ -16,19 +16,21 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;width:100%;overflow:hidden;background:#02030c;color:var(--ink);
   font-family:system-ui,-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
-  -webkit-user-select:none;user-select:none;touch-action:none;overscroll-behavior:none}
-body{display:flex;align-items:center;justify-content:center}
+  -webkit-user-select:none;user-select:none;touch-action:manipulation;overscroll-behavior:none;
+  -webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(60% 55% at 16% 10%,rgba(84,72,210,.24),transparent 70%),radial-gradient(55% 50% at 86% 88%,rgba(28,150,214,.18),transparent 70%),#02030c}
 .hidden{display:none!important}
 #stage{position:relative;overflow:hidden;background:#05061a;font-size:calc(var(--u,1px)*16);
-  touch-action:none;isolation:isolate}
+  touch-action:manipulation;isolation:isolate}
 #stage.framed{border-radius:calc(var(--u)*22);box-shadow:0 0 calc(var(--u)*90) rgba(60,110,255,.22),0 0 0 1px rgba(120,160,255,.16)}
 #game{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 button{font-family:inherit}
 button:focus-visible,input:focus-visible{outline:2px solid var(--c-cyan);outline-offset:2px}
 
 /* ---------- TD HUD ---------- */
-#hud{position:absolute;inset:0;pointer-events:none;z-index:3;
-  padding:calc(var(--u)*12 + env(safe-area-inset-top,0px)) calc(var(--u)*12) calc(var(--u)*10 + env(safe-area-inset-bottom,0px))}
+#hud{position:absolute;inset:0;pointer-events:none;z-index:3;touch-action:none;
+  padding:calc(var(--u)*12 + env(safe-area-inset-top,0px)) calc(var(--u)*12 + env(safe-area-inset-right,0px)) calc(var(--u)*10 + env(safe-area-inset-bottom,0px)) calc(var(--u)*12 + env(safe-area-inset-left,0px))}
 .hud-top{display:flex;align-items:center;flex-wrap:wrap;gap:calc(var(--u)*6);row-gap:calc(var(--u)*5)}
 .hud-chip{display:inline-flex;align-items:center;gap:.3em;border-radius:99em;padding:.26em .72em;font-size:.92em;font-weight:800;background:rgba(10,15,42,.76);border:1px solid rgba(140,175,255,.28);white-space:nowrap;font-variant-numeric:tabular-nums;box-shadow:0 .2em .8em rgba(0,0,0,.3)}
 .hud-chip.coin{color:#ffd166}
@@ -78,7 +80,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--c-cyan);outline
 
 /* ---------- screens & ambient ---------- */
 .screen{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden;
-  padding:calc(var(--u)*30 + env(safe-area-inset-top,0px)) calc(var(--u)*26) calc(var(--u)*30 + env(safe-area-inset-bottom,0px))}
+  padding:calc(var(--u)*30 + env(safe-area-inset-top,0px)) calc(var(--u)*26 + env(safe-area-inset-right,0px)) calc(var(--u)*30 + env(safe-area-inset-bottom,0px)) calc(var(--u)*26 + env(safe-area-inset-left,0px))}
 .screen > *{position:relative;z-index:1}
 .screen .aurora{position:absolute;inset:-12%;z-index:0;pointer-events:none}
 .screen.menu,.screen.panel-screen,.screen.result,.screen.pause{overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}
@@ -126,7 +128,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--c-cyan);outline
 .btn.menu-btn{display:flex;flex-direction:column;align-items:center;gap:.1em;padding:.68em .6em .62em;font-size:1.02em;letter-spacing:.05em;border-radius:1.05em;text-indent:0}
 .menu-btn .mi{font-style:normal;width:1.62em;height:1.62em;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.98em;font-weight:900;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);margin-bottom:.14em;line-height:1}
 .menu-btn .mb-t{font-weight:800;font-size:1.04em}
-.menu-btn small{margin-top:.04em;font-size:.62em;opacity:.78}
+.menu-btn small{margin-top:.04em;font-size:.68em;opacity:.78}
 .m-endless{border-color:rgba(95,232,255,.34);background:linear-gradient(180deg,rgba(60,190,255,.13),rgba(60,190,255,.04))}
 .m-endless .mi{color:#7ef6ff;text-shadow:0 0 .5em rgba(95,232,255,.6)}
 .m-daily{border-color:rgba(255,209,102,.36);background:linear-gradient(180deg,rgba(255,190,80,.12),rgba(255,190,80,.03))}
@@ -259,7 +261,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--c-cyan);outline
 .btnrow .btn.primary{font-size:1.28em;padding:.72em 1.8em}
 .btnrow .btn.ghost{font-size:.98em;padding:.58em 1.2em}
 .sharebox{margin-top:.7em;width:100%}
-.sharebox input{width:100%;font:inherit;font-size:.92em;color:#dfe7ff;background:rgba(10,14,40,.72);border:1px solid rgba(140,170,255,.32);border-radius:.85em;padding:.62em .85em;text-align:left;-webkit-user-select:text;user-select:text}
+.sharebox input{width:100%;font:inherit;font-size:.92em;font-size:max(16px,.92em);color:#dfe7ff;background:rgba(10,14,40,.72);border:1px solid rgba(140,170,255,.32);border-radius:.85em;padding:.62em .85em;text-align:left;-webkit-user-select:text;user-select:text}
 .sharehint{margin-top:.35em;font-size:.85em;color:#8b9bd0}
 
 /* ---------- pause ---------- */
@@ -292,6 +294,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--c-cyan);outline
 .touch .hb{font-size:.92em;padding:.56em .8em;min-height:2.5em;min-width:2.7em}
 .touch .tinbtn{padding:.6em .8em}
 .touch .tbtn{min-height:calc(var(--u)*74)}
+.touch .btnrow .btn{display:inline-flex;align-items:center;justify-content:center;min-height:2.8em}
+.touch .panel-top .btn{display:inline-flex;align-items:center;justify-content:center;min-height:2.6em}
 .compact .hud-top{gap:calc(var(--u)*5);row-gap:calc(var(--u)*6)}
 .compact .hud-chip{font-size:.9em;padding:.3em .64em}
 .compact .hud-chip.life{font-size:.84em}
@@ -304,12 +308,54 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--c-cyan);outline
 .compact .tip{font-size:.9em;bottom:calc(var(--u)*158 + env(safe-area-inset-bottom,0px))}
 .compact .waveline{margin-top:.3em}
 .compact .menu-corner{font-size:1em;padding:.6em 1em;min-height:2.6em}
-#rotateHint{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:rgba(4,6,22,.95);color:#e8ecff;font-size:15px;line-height:1.5}
+.compact .menu-btn small{font-size:.76em}
+.compact .hint{font-size:.96em;line-height:1.5}
+.compact .sc-best{font-size:.86em}
+.compact .sc-desc{font-size:.92em}
+.compact .sc-tags i{font-size:.68em}
+.compact .sc-new{font-size:.78em}
+.compact .ach-main small,.compact .set-main small,.compact .help-main small{font-size:.88em}
+.compact .help-stats{font-size:.84em}
+.compact .panel-foot{font-size:.92em}
+.compact .panel-sub{font-size:1em}
+.compact .verline{font-size:.86em}
+.compact .tbtn .tn{font-size:1em}
+.compact .tbtn .tc{font-size:.88em}
+#rotateHint{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;background:rgba(4,6,22,.95);color:#e8ecff;font-size:15px;line-height:1.5;touch-action:manipulation;
+  padding:calc(24px + env(safe-area-inset-top,0px)) calc(24px + env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) calc(24px + env(safe-area-inset-left,0px))}
 #rotateHint.show{display:flex}
 #rotateHint .rh-ic{font-size:42px;line-height:1;color:#7ef6ff;animation:rotHint 1.9s ease-in-out infinite}
 @keyframes rotHint{0%,20%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}
 #rotateHint p{max-width:22em;color:#c3d0ff}
 #rotateHint button{font:inherit;font-weight:800;color:#e4edff;background:rgba(120,150,255,.14);border:1px solid rgba(140,180,255,.4);border-radius:99em;padding:.7em 1.4em;cursor:pointer}
+
+/* ---------- 电脑端适配（宽屏侧栏 / 键盘光标） ---------- */
+.desk-side{display:none}
+.desk-card{background:linear-gradient(180deg,rgba(18,24,58,.72),rgba(10,14,38,.8));border:1px solid rgba(140,175,255,.2);border-radius:16px;padding:12px 14px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+.desk-kicker{font-size:11px;letter-spacing:.14em;color:#a99bff;font-weight:800}
+.desk-title{font-size:19px;font-weight:900;letter-spacing:.06em;margin-top:4px;background:linear-gradient(95deg,#7ef6ff,#8fa8ff 50%,#d38bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.desk-sub{font-size:12px;color:#9fb0e8;line-height:1.55;margin-top:6px}
+.desk-h{font-size:12px;font-weight:800;color:#bfe6ff;letter-spacing:.14em;margin-bottom:8px}
+.desk-keys{display:flex;flex-direction:column;gap:6px;font-size:12px;color:#c7d3f7}
+.desk-keys span{display:flex;align-items:center;gap:4px;flex-wrap:wrap;line-height:1.5}
+.desk-keys kbd{display:inline-flex;align-items:center;justify-content:center;min-width:20px;padding:1px 5px;border-radius:5px;background:rgba(120,150,255,.14);border:1px solid rgba(140,175,255,.3);box-shadow:0 1px 0 rgba(0,0,0,.4);font:inherit;font-size:11px;font-weight:800;color:#eaf2ff}
+.desk-tower{display:flex;align-items:flex-start;gap:8px;padding:6px 0;border-top:1px solid rgba(140,175,255,.12)}
+.desk-tower:first-child{border-top:none;padding-top:0}
+.desk-tower:last-child{padding-bottom:0}
+.dt-ic{flex:none;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;background:rgba(8,12,34,.85);border:1px solid currentColor}
+.dt-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.dt-main b{font-size:12.5px;color:#eaf2ff;display:flex;justify-content:space-between;gap:6px}
+.dt-main b i{font-style:normal;font-weight:800;color:#ffd166;font-size:11.5px;white-space:nowrap}
+.dt-main small{font-size:11.5px;color:#9fb0e8;line-height:1.45}
+.desk-tips{display:flex;flex-direction:column;gap:6px;font-size:12px;color:#c7d3f7;line-height:1.5}
+.desk-tips span{position:relative;padding-left:12px}
+.desk-tips span::before{content:'';position:absolute;left:0;top:.55em;width:5px;height:5px;border-radius:50%;background:#5fe8ff;box-shadow:0 0 6px rgba(95,232,255,.8)}
+.desk-foot{margin-top:10px;font-size:11px;color:#5f6d98;letter-spacing:.08em}
+@media (min-width:1100px) and (min-height:560px) and (min-aspect-ratio: 4/3) and (hover:hover) and (pointer:fine){
+  .desk-side{display:flex;flex-direction:column;gap:12px;position:fixed;top:50%;width:min(260px,calc(50vw - 28.125vh - 24px));pointer-events:none;user-select:none;z-index:1}
+  .desk-left{left:calc(25vw - 14.0625vh);transform:translate(-50%,-50%)}
+  .desk-right{right:calc(25vw - 14.0625vh);transform:translate(50%,-50%)}
+}
 
 /* reduced motion toggle (class on #stage) */
 #stage.reduce-motion *, #stage.reduce-motion *::before, #stage.reduce-motion *::after{animation:none!important;transition:none!important}
@@ -366,8 +412,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--c-cyan);outline
         <button class="btn menu-btn m-ach" id="btnAch"><i class="mi">★</i><span class="mb-t">成就</span><small id="achInfo">0 已达成</small></button>
       </div>
       <div class="bestline">星章 <b id="medalInfo">★ 0 / 15</b> · 最佳 <b id="bestTitle">—</b></div>
-      <div class="hint">Enter 进入战役 · 选塔放格 · 塔打的是敌人下一拍的位置</div>
-      <div class="verline" id="verTag">v0.2.0</div>
+      <div class="hint" id="menuHint">Enter 进入战役 · 选塔放格 · 塔打的是敌人下一拍的位置</div>
+      <div class="verline" id="verTag">v0.3.0</div>
     </div>
   </div>
 
@@ -403,7 +449,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--c-cyan);outline
       <div class="set-item"><span class="set-ic">动</span><span class="set-main"><b>减弱动态</b><small>关闭震屏、闪光与界面动画</small></span><button class="toggle" id="setMotion" role="switch" aria-checked="false">关</button></div>
       <div class="set-item"><span class="set-ic">清</span><span class="set-main"><b>清除存档</b><small>关卡进度、星章、成就与全部最佳纪录</small></span><button class="btn danger" id="btnResetSave">清除</button></div>
     </div>
-    <div class="panel-foot">慢半拍 · 萝卜防线 <span id="setVer">v0.2.0</span> · 单文件离线可玩 · 无数据上传</div>
+    <div class="panel-foot">慢半拍 · 萝卜防线 <span id="setVer">v0.3.0</span> · 单文件离线可玩 · 无数据上传</div>
   </div>
 
   <!-- 玩法图鉴 -->
@@ -462,6 +508,41 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--c-cyan);outline
   <p>竖屏游玩体验更好：把手机转回竖屏，萝卜防线会铺满整块屏幕。</p>
   <button id="btnRotateOk" type="button">仍然横屏游玩</button>
 </div>
+
+<aside class="desk-side desk-left" aria-hidden="true">
+  <div class="desk-card">
+    <div class="desk-kicker">半拍预判 · 回合制塔防</div>
+    <div class="desk-title">慢半拍 · 萝卜防线</div>
+    <div class="desk-sub">你的塔慢半拍——这一拍锁定目标，下一拍才开火。</div>
+  </div>
+  <div class="desk-card">
+    <div class="desk-h">键盘操作</div>
+    <div class="desk-keys">
+      <span><kbd>1</kbd>–<kbd>4</kbd> 选塔</span>
+      <span><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 移动棋盘光标</span>
+      <span><kbd>Enter</kbd> 放下 / 选中塔</span>
+      <span><kbd>U</kbd> 升级 · <kbd>X</kbd> 出售</span>
+      <span><kbd>Space</kbd> 出击 · <kbd>F</kbd> 倍速</span>
+      <span><kbd>Esc</kbd> 取消选塔 · <kbd>P</kbd> 暂停</span>
+      <span><kbd>M</kbd> 静音 · <kbd>R</kbd> 暂停时重开</span>
+    </div>
+  </div>
+</aside>
+
+<aside class="desk-side desk-right" aria-hidden="true">
+  <div class="desk-card">
+    <div class="desk-h">四塔速查</div>
+    <div class="desk-towers" id="deskTowers"></div>
+  </div>
+  <div class="desk-card">
+    <div class="desk-h">鼠标操作</div>
+    <div class="desk-tips">
+      <span>选塔后点空地一点即放；悬停空地预览射程</span>
+      <span>点已有塔可升级 / 出售；右键取消选塔</span>
+      <span>射程内没有敌人时，塔会顺手拆石头换金币</span>
+    </div>
+  </div>
+</aside>
 
 <script>
 /* =========================================================
@@ -1109,7 +1190,7 @@ function stateHash(m){
 'use strict';
 const $ = id => document.getElementById(id);
 const stageEl = $('stage'), canvas = $('game'), ctx = canvas.getContext('2d');
-const VERSION = '0.2.0';
+const VERSION = '0.3.0';
 const SAVE_KEY = 'hbb_td_v1';
 const MUTE_KEY = 'hbb_td_mute';
 const BEAT_BASE = 0.46;
@@ -1129,6 +1210,7 @@ const resStarsEl = $('resStars'), resultCardEl = $('resultCard'), setVerEl = $('
 const stagesBar = $('stagesBar'), achBar = $('achBar'), campBar = $('campBar');
 const screens = { menu: $('screen-menu'), stages: $('screen-stages'), ach: $('screen-ach'), settings: $('screen-settings'), help: $('screen-help'), result: $('screen-result'), pause: $('screen-pause') };
 const rotateHintEl = $('rotateHint');
+const menuHintEl = $('menuHint');
 
 /* ---------------- 成就 & 存档 ---------------- */
 const ACHS = [
@@ -1201,7 +1283,7 @@ let resultActions = null;
 let prePauseMode = null;
 let speed = 1;
 let beatAcc = 0, beatT = 1, lastTs = 0, visT = 0;
-let selectedType = null, selectedTowerId = null, hoverCell = null, pendingPlace = null;
+let selectedType = null, selectedTowerId = null, hoverCell = null, pendingPlace = null, keyCursor = null;
 let curH = 960, boardY = 96;
 let view = { s: 1, oy: 0, sw: 540, sh: 960, dpr: 1 };
 let bgCanvas = null, bgStars = [];
@@ -1529,27 +1611,90 @@ function toCell(x, y){
   return { c, r };
 }
 
-/* ---------------- 输入 ---------------- */
+/* ---------------- 输入：鼠标 / 触屏 / 键盘 ---------------- */
+function defaultCursor(){
+  if (!m) return { c: 5, r: 6 };
+  for (let r = 1; r < ROWS; r++){
+    for (let c = 0; c < COLS; c++) if (canPlace(m, c, r)) return { c, r };
+  }
+  if (m.towers.length) return { c: m.towers[0].c, r: m.towers[0].r };
+  return { c: 5, r: 6 };
+}
+function moveCursor(dc, dr){
+  if (!m || mode !== 'playing') return;
+  if (!keyCursor) keyCursor = defaultCursor();
+  else keyCursor = { c: clamp(keyCursor.c + dc, 0, COLS - 1), r: clamp(keyCursor.r + dr, 0, ROWS - 1) };
+  hoverCell = null;
+  syncCanvasCursor();
+}
+function cursorAct(){
+  if (!m || mode !== 'playing') return;
+  if (!keyCursor) keyCursor = defaultCursor();
+  handleCell(keyCursor.c, keyCursor.r, false);
+}
+function keySelectedTower(){
+  if (!m) return null;
+  if (selectedTowerId){
+    const cur = m.towers.find(t => t.id === selectedTowerId);
+    if (cur) return cur;
+  }
+  if (keyCursor){
+    const tw = towerAt(m, keyCursor.c, keyCursor.r);
+    if (tw){ selectedTowerId = tw.id; Sfx.click(); return tw; }
+  }
+  return null;
+}
+function syncCanvasCursor(){
+  let cur = 'default';
+  if (mode === 'playing' && m){
+    const cell = hoverCell || keyCursor;
+    if (cell){
+      if (selectedType){
+        cur = (canPlace(m, cell.c, cell.r) && m.coins >= TOWERS[selectedType].cost) ? 'copy' : 'not-allowed';
+      } else if (towerAt(m, cell.c, cell.r)) cur = 'pointer';
+    } else if (selectedType) cur = 'crosshair';
+  }
+  if (canvas.style.cursor !== cur) canvas.style.cursor = cur;
+}
+function cancelSelect(){
+  if (!selectedType && !pendingPlace && !selectedTowerId) return false;
+  selectedType = null; pendingPlace = null; selectedTowerId = null;
+  Sfx.click(); updateTowerBar(); syncCanvasCursor();
+  return true;
+}
+
 canvas.addEventListener('pointerdown', e => {
   Sfx.ensure();
   if (mode !== 'playing' || !m) return;
+  keyCursor = null;
   const p = toLogical(e.clientX, e.clientY);
   const cell = toCell(p.x, p.y);
   if (cell) handleCell(cell.c, cell.r, e.pointerType === 'touch' || e.pointerType === 'pen');
+  syncCanvasCursor();
 });
 canvas.addEventListener('pointermove', e => {
   if (e.pointerType !== 'mouse' || mode !== 'playing') return;
   const p = toLogical(e.clientX, e.clientY);
   hoverCell = toCell(p.x, p.y);
+  if (keyCursor) keyCursor = null;
+  syncCanvasCursor();
 });
-canvas.addEventListener('pointerleave', () => { hoverCell = null; });
-canvas.addEventListener('contextmenu', e => e.preventDefault());
+canvas.addEventListener('pointerleave', () => { hoverCell = null; syncCanvasCursor(); });
+canvas.addEventListener('contextmenu', e => {
+  e.preventDefault();
+  if (mode === 'playing' && (selectedType || pendingPlace)){
+    selectedType = null; pendingPlace = null;
+    Sfx.click(); updateTowerBar(); syncCanvasCursor();
+    toast('已取消选塔');
+  }
+});
 canvas.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
 
 window.addEventListener('keydown', e => {
   const c = e.code;
-  if (c === 'Space' || c === 'Enter' || c === 'ArrowUp' || c === 'ArrowDown' || c === 'ArrowLeft' || c === 'ArrowRight') e.preventDefault();
-  if (e.repeat) return;
+  const isArrow = c === 'ArrowUp' || c === 'ArrowDown' || c === 'ArrowLeft' || c === 'ArrowRight';
+  if (c === 'Space' || c === 'Enter' || c === 'Delete' || isArrow) e.preventDefault();
+  if (e.repeat && !(isArrow && mode === 'playing')) return;
   if (c === 'KeyM'){ toggleMute(); return; }
   if (mode === 'demo'){
     if (menuView === 'menu' && (c === 'Enter' || c === 'Space')){ openStages(); return; }
@@ -1567,13 +1712,38 @@ window.addEventListener('keydown', e => {
     return;
   }
   if (mode === 'playing'){
-    if (c === 'KeyP' || c === 'Escape'){ pauseRun(); return; }
+    if (isArrow){
+      moveCursor(c === 'ArrowLeft' ? -1 : c === 'ArrowRight' ? 1 : 0, c === 'ArrowUp' ? -1 : c === 'ArrowDown' ? 1 : 0);
+      return;
+    }
+    if (c === 'Enter'){ cursorAct(); return; }
+    if (c === 'KeyP'){ pauseRun(); return; }
+    if (c === 'Escape'){
+      if (!cancelSelect()) pauseRun();
+      return;
+    }
     if (c === 'Space'){ doWaveClick(); return; }
     if (c === 'KeyF'){ cycleSpeed(); return; }
+    if (c === 'KeyU'){
+      if (!m) return;
+      if (keySelectedTower()) doUpgrade();
+      else toast('光标移到一座塔上再升级');
+      return;
+    }
+    if (c === 'KeyX' || c === 'Delete'){
+      if (!m) return;
+      if (keySelectedTower()) doSell();
+      else toast('光标移到一座塔上再出售');
+      return;
+    }
     if (c === 'Digit1' || c === 'Digit2' || c === 'Digit3' || c === 'Digit4'){
       const keys = Object.keys(TOWERS);
       const k = keys[+c.slice(5) - 1];
-      if (k) selectTowerType(k);
+      if (k){
+        selectTowerType(k);
+        if (selectedType && !keyCursor && !hoverCell) keyCursor = defaultCursor();
+        syncCanvasCursor();
+      }
       return;
     }
   }
@@ -1587,8 +1757,9 @@ function selectTowerType(k){
   pendingPlace = null;
   Sfx.click();
   updateTowerBar();
+  syncCanvasCursor();
 }
-function handleCell(c, r, byTouch){
+function handleCellCore(c, r, byTouch){
   if (!m || mode !== 'playing' || m.status !== 'playing') return;
   const tw = towerAt(m, c, r);
   if (selectedType){
@@ -1614,6 +1785,10 @@ function handleCell(c, r, byTouch){
   if (rk){ toast('障碍物 · 生命 ' + Math.ceil(rk.hp) + ' · 拆掉得 ' + rk.coin + ' 金'); return; }
   selectedTowerId = null;
 }
+function handleCell(c, r, byTouch){
+  handleCellCore(c, r, byTouch);
+  syncCanvasCursor();
+}
 function doUpgrade(){
   if (!m || mode !== 'playing' || !selectedTowerId) return;
   const tw = m.towers.find(t => t.id === selectedTowerId);
@@ -1628,11 +1803,12 @@ function doSell(){
   sellTower(m, selectedTowerId);
   selectedTowerId = null;
   drainEvents();
+  syncCanvasCursor();
 }
 function doWaveClick(){
   if (!m || mode !== 'playing' || m.status !== 'playing') return;
   if (m.phase === 'build'){
-    if (startWave(m)){ selectedType = null; pendingPlace = null; drainEvents(); }
+    if (startWave(m)){ selectedType = null; pendingPlace = null; drainEvents(); syncCanvasCursor(); }
   } else {
     cycleSpeed();
   }
@@ -1693,12 +1869,13 @@ function startRun(kind, stageIdx){
   current = { kind, stageIdx: cfg.stageIdx ?? idx, cfg };
   mode = 'playing';
   beatAcc = 0; beatT = 1; speed = 1;
-  selectedType = null; selectedTowerId = null; hoverCell = null; pendingPlace = null;
+  selectedType = null; selectedTowerId = null; hoverCell = null; pendingPlace = null; keyCursor = null;
   parts = []; rings = []; floats = []; tracers = []; flash = 0; shake = 0; numAnim = null;
   tipEl.classList.add('hidden');
   menuView = 'menu';
   showScreen(null); showHud(true);
   updateTowerBar();
+  syncCanvasCursor();
   refreshView();
   updateHud();
   if (rotateHintEl.classList.contains('show')) pauseRun();
@@ -1708,19 +1885,22 @@ function pauseRun(){
   if (mode !== 'playing') return;
   prePauseMode = mode; mode = 'paused';
   showScreen('pause');
+  syncCanvasCursor();
 }
 function resumeRun(){
   if (mode !== 'paused') return;
   mode = prePauseMode || 'playing'; prePauseMode = null; lastTs = 0;
   showScreen(null); Sfx.click();
+  syncCanvasCursor();
 }
 
 function goMenu(){
   mode = 'demo'; m = null; current = null; prePauseMode = null;
   menuView = 'menu'; resultActions = null; numAnim = null;
-  selectedType = null; selectedTowerId = null; hoverCell = null; pendingPlace = null;
+  selectedType = null; selectedTowerId = null; hoverCell = null; pendingPlace = null; keyCursor = null;
   tipEl.classList.add('hidden'); towerInfo.classList.add('hidden');
   parts = []; rings = []; floats = []; tracers = []; flash = 0; shake = 0;
+  syncCanvasCursor();
   newDemo();
   refreshView();
   refreshMenu();
@@ -1755,8 +1935,8 @@ function renderHelp(){
   parts.push('<div class="help-p">每拍顺序：① 结算上一拍锁定的攻击 → ② 敌人前进一格 → ③ 出怪 → ④ 塔锁定下一拍的目标 → ⑤ 清波判定。新放或刚升级的塔要下一拍才就绪；锁定后也要再等一拍才落伤。射程内没有敌人时，塔会顺手拆掉最近的石头换金币。漏怪会让萝卜按敌人的「咬」掉血，清完所有波次即通关。</div>');
   const touchTip = isTouchDevice()
     ? '触屏操作：点下方选塔 → 点空地预览射程 → 再点同一格放下；点已有塔可升级或出售。'
-    : '操作：点下方选塔再点路边空地放下；点已有塔可升级或出售。';
-  parts.push('<div class="help-p">' + touchTip + ' 快捷键：1–4 选塔 · Space 出击 · F 倍速 · P/Esc 暂停 · M 静音。</div>');
+    : '鼠标操作：点下方选塔再点空地一点即放；点已有塔可升级或出售；右键取消选塔。键盘：1–4 选塔，方向键移动棋盘光标，Enter 放下或选中塔，U 升级，X 出售；Esc 先取消选塔、再按暂停。';
+  parts.push('<div class="help-p">' + touchTip + ' Space 出击 · F 倍速 · P 暂停 · M 静音。</div>');
   parts.push('<div class="help-h">四座塔</div>');
   Object.keys(TOWERS).forEach(k => {
     const d = TOWERS[k];
@@ -1801,6 +1981,11 @@ function refreshMenu(){
   $('medalInfo').textContent = '★ ' + medals() + ' / ' + STAGES.length * 3;
   const b = overallBest();
   $('bestTitle').textContent = b > 0 ? b : '—';
+  if (menuHintEl){
+    menuHintEl.textContent = isTouchDevice()
+      ? '点底部选塔 → 点空地预览射程 → 再点一次放下 · 横屏请转竖屏'
+      : '1–4 选塔 · 方向键 + Enter 放塔 · U 升级 / X 出售 · Space 出击 · Enter 开始战役';
+  }
 }
 
 function medalStr(v){ v = v || 0; return '★'.repeat(v) + '☆'.repeat(3 - v); }
@@ -1992,7 +2177,8 @@ function showResult(){
   }
 
   mode = 'result';
-  selectedType = null; selectedTowerId = null; pendingPlace = null; hoverCell = null;
+  selectedType = null; selectedTowerId = null; pendingPlace = null; hoverCell = null; keyCursor = null;
+  syncCanvasCursor();
   showScreen('result'); showHud(true);
 }
 
@@ -2057,7 +2243,7 @@ function buildTowerBar(){
     b.innerHTML = '<i class="ti" style="color:' + d.col + '">' + d.icon + '</i>'
       + '<span class="tn">' + d.name + '</span>'
       + '<span class="tc">' + d.cost + '</span>';
-    b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); selectTowerType(k); });
+    b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); selectTowerType(k); try { b.blur(); } catch(err){} });
     towerBar.appendChild(b);
   });
   const wb = document.createElement('button');
@@ -2065,8 +2251,18 @@ function buildTowerBar(){
   wb.id = 'btnWave';
   wb.className = 'tbtn wavebtn';
   wb.innerHTML = '<span class="tn" id="waveBtnTxt">出击 ▶</span><span class="tc" id="waveBtnSub">第 1 波</span>';
-  wb.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); doWaveClick(); });
+  wb.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); doWaveClick(); try { wb.blur(); } catch(err){} });
   towerBar.appendChild(wb);
+}
+
+function renderDeskTowers(){
+  const box = $('deskTowers');
+  if (!box) return;
+  box.innerHTML = Object.keys(TOWERS).map(k => {
+    const d = TOWERS[k];
+    return '<div class="desk-tower"><span class="dt-ic" style="color:' + d.col + '">' + d.icon + '</span>'
+      + '<span class="dt-main"><b>' + d.name + '<i>' + d.cost + ' 金</i></b><small>' + d.desc + '</small></span></div>';
+  }).join('');
 }
 
 function summarizeGroups(groups){
@@ -2124,7 +2320,7 @@ function updateTip(){
   if (mode === 'playing' && m && pendingPlace){
     msg = '再点一次这里放下 · 已预览射程';
   } else if (mode === 'playing' && current && current.kind === 'campaign' && current.stageIdx === 0 && !save.tut && m){
-    if (m.wave === 0 && m.towers.length === 0) msg = isTouchDevice() ? '① 点下方选塔 → 点空地预览射程 → 再点一次放下' : '① 点下方选一座塔，再点路边空地放下去';
+    if (m.wave === 0 && m.towers.length === 0) msg = isTouchDevice() ? '① 点下方选塔 → 点空地预览射程 → 再点一次放下' : '① 选塔（点下方或按 1–4）→ 点空地放下，或用方向键 + Enter';
     else if (m.wave === 0 && m.phase === 'build') msg = '② 塔慢半拍：下一拍才开火。准备好了就点「出击」';
     else if (m.phase === 'running' && m.wave <= 1) msg = '③ 射程内没有怪时，塔会顺手拆掉障碍换金币';
     else if (m.wave === 1 && m.phase === 'build' && m.towers.length < 3) msg = '④ 新赚的金币可以继续放塔，或点塔升级';
@@ -2409,13 +2605,34 @@ function drawGame(s, bt){
   if (sel && mode === 'playing') drawRange(sel.c, sel.r, TOWERS[sel.type].range[sel.level], TOWERS[sel.type].col, 0.9);
 
   if (mode === 'playing' && selectedType){
-    const ghost = pendingPlace || hoverCell;
+    const ghost = pendingPlace || hoverCell || keyCursor;
     if (ghost && canPlace(s, ghost.c, ghost.r)){
       const ok = s.coins >= TOWERS[selectedType].cost;
-      const strong = ghost === pendingPlace;
+      const strong = ghost === pendingPlace || ghost === keyCursor;
       drawRange(ghost.c, ghost.r, TOWERS[selectedType].range[0], TOWERS[selectedType].col, ok ? (strong ? 1 : 0.8) : 0.3);
       ctx.save(); ctx.globalAlpha = ok ? (strong ? 0.85 : 0.55) : 0.25;
       drawTowerAt(gx(ghost.c + 0.5), gy(ghost.r + 0.5), selectedType, 0, false);
+      ctx.restore();
+    }
+  }
+
+  if (mode === 'playing'){
+    const mark = keyCursor || hoverCell;
+    if (mark){
+      let col = '126,246,255';
+      if (selectedType){
+        if (!canPlace(s, mark.c, mark.r)) col = '255,110,140';
+        else if (s.coins < TOWERS[selectedType].cost) col = '255,180,90';
+      } else if (towerAt(s, mark.c, mark.r)) col = '255,224,130';
+      else if (isPathCell(s, mark.c, mark.r) || rockAt(s, mark.c, mark.r)) col = '255,110,140';
+      ctx.save();
+      rrect(ctx, gx(mark.c) + 3, gy(mark.r) + 3, TILE - 6, TILE - 6, 8);
+      if (mark === keyCursor){
+        ctx.fillStyle = 'rgba(' + col + ',0.14)'; ctx.fill();
+      }
+      ctx.strokeStyle = 'rgba(' + col + ',' + (mark === keyCursor ? 0.95 : 0.6) + ')';
+      ctx.lineWidth = mark === keyCursor ? 2.8 : 1.8;
+      ctx.stroke();
       ctx.restore();
     }
   }
@@ -2585,7 +2802,7 @@ bind('btnSpeed', cycleSpeed);
 bind('btnPref', cyclePref);
 bind('btnUpgrade', doUpgrade);
 bind('btnSell', doSell);
-bind('btnCloseTi', () => { selectedTowerId = null; });
+bind('btnCloseTi', () => { selectedTowerId = null; syncCanvasCursor(); });
 
 shareText.addEventListener('click', () => { try { shareText.select(); } catch(e){} });
 
@@ -2606,6 +2823,7 @@ if (typeof save.motion !== 'boolean'){
 applyMotionClass();
 syncMuteUi();
 buildTowerBar();
+renderDeskTowers();
 
 doLayout();
 goMenu();

@@ -1,7 +1,7 @@
-# 《慢半拍 · 萝卜防线》改版计划（v0.2.0）
+# 《慢半拍 · 萝卜防线》改版计划（v0.3.0）
 
 > 方向：把《慢半拍》从「1 秒延迟生存」改造成《保卫萝卜》式的**回合制塔防**，同时把「慢半拍」做成塔的核心规则。
-> 版本：v0.2.0 · 状态：v0.1.0 完成改版；v0.2.0 完成移动端适配、玩法图鉴与缺口修复（测试与浏览器实测见 §8）
+> 版本：v0.3.0 · 状态：v0.1.0 完成改版；v0.2.0 完成移动端适配、玩法图鉴与缺口修复；v0.3.0 完成电脑端 + 移动端双向适配（测试与浏览器实测见 §8、§9）
 
 ---
 
@@ -90,6 +90,7 @@
 | P5 浏览器验证 | 桌面 860×715 与 iPhone 14 Pro 竖屏实测：放塔/点塔/升级/暂停/退出/结算/各模式入口 | ✅ |
 | P6 发布 | README/PLAN 更新、commit、tag `v0.1.0`、推送并确认 GitHub Pages | ✅ |
 | P7 移动端 & 图鉴（v0.2.0） | 移动端适配（紧凑 HUD / 滚动面板 / 两段放塔 / 横屏提示）、玩法图鉴、缺口修复、20 个测试、127 项浏览器检查、tag `v0.2.0` | ✅ |
+| P8 电脑端 & 移动端双向适配（v0.3.0） | 桌面侧栏与环境背景、键盘棋盘光标（移动/放塔/选中/升级/出售/Esc 两段）、指针反馈与右键取消、移动端滚动链/安全区/小字/触屏按钮与输入框字号、21 个测试、444 项浏览器检查 | ✅ |
 
 ## 5. Review 发现与修复记录
 
@@ -134,3 +135,33 @@
 - `node --test tests/td.test.js`：20 通过 / 0 失败；`node tests/bot.js`：5 关 S 级（3467 / 4085 / 4663 / 5073 / 5085，par 不变）。
 - headless Chrome（CDP）多视口实测 127 项检查全部通过：手机 360×640 / 390×844 / 430×932 / 320×568、平板 768×1024、桌面 1280×720 / 1440×900 / 860×715 下的菜单、HUD、图鉴、成就、选关、设置布局与溢出；手机端触屏两段放塔、点塔升级/出售面板、出击、暂停/继续、退出本局；桌面鼠标一点即放；手机端无塔放怪直至失败结算（评级/分数/按钮/重开）含 320×568 滚动；横屏手机提示、自动暂停、确认横屏、转回竖屏复位。
 - 已知限制：headless 实测覆盖布局与交互，未在真机 iOS/Android 上做手势与安全区的肉眼验证。
+
+## 9. v0.3.0 迭代记录（2026-12-26）
+
+### 9.1 深入分析发现的双端缺口
+
+1. **电脑端缺键盘玩法**：虽然 README 写了 1–4 / Space / F / P 等快捷键，但对局内没有棋盘光标，`1`–`4` 选塔后只能靠鼠标点格；`U` 升级 / `X` 出售只能点塔信息面板；`Esc` 在选中塔型时直接暂停，无法先取消选择。
+2. **电脑端宽屏浪费**：桌面 9:16 画框两侧大片纯黑，没有任何操作提示或数值速查；主菜单底部提示固定写「Enter 进入战役」，与触屏玩家无关。
+3. **电脑端无名指反馈**：选塔后悬停不能放 / 金币不足 / 已有塔 / 空地，画布指针都一样；右键点击画布没有「取消选塔」的语义。
+4. **移动端滚动链隐患**：v0.2.0 只给 `.screen` 设了 `touch-action:pan-y`，外层 `html,body,#stage` 仍为 `touch-action:none`，真机（尤其 iOS）可能吞掉手指拖动滚动；上一轮只用程序化 `scrollTop` 验过，没有用真实触摸拖动验证。
+5. **移动端细节**：没有 `text-size-adjust`（iOS 横竖屏会放大字体）；安全区只处理上下、没处理左右；分享输入框约 12px，iOS 聚焦会触发页面自动缩放；紧凑布局下「新解锁 / 菜单小字 / 次级说明」约 8.2–9.5px 偏小；结算与返回按钮在触屏上仅约 28–31px 高。
+6. **桌面中等窗口小字**：1440×900 画框宽 506 → 基础字号 15px 时菜单按钮小字仅 9.48px。
+
+### 9.2 本轮改动
+
+- **移动端稳健性（CSS）**：`html,body` 加 `-webkit-text-size-adjust:100%;text-size-adjust:100%`；`touch-action` 分层——`html,body/#stage` 改 `manipulation`，`#hud` 新增 `touch-action:none`，画布保持 `none`，`.screen` 保持 `pan-y`；`#hud`、`.screen`、`#rotateHint` 的 padding 补 `env(safe-area-inset-left/right)`；`.sharebox input` 改 `font-size:max(16px,.92em)`；`.touch` 增加 `.btnrow .btn`（min-height 2.8em、居中）与 `.panel-top .btn`（2.6em）；`.compact` 新增小字抬升（`.menu-btn small .76em`、`.hint .96em`、`.sc-best .86em`、`.sc-desc .92em`、`.sc-tags i .68em`、`.sc-new .78em`、`.ach-main/.set-main/.help-main small .88em`、`.help-stats .84em`、`.panel-foot .92em`、`.panel-sub 1em`、`.verline .86em`、`.tbtn .tn 1em / .tc .88em`）；基础 `.menu-btn small` 提到 `.68em`。
+- **电脑端（CSS/DOM）**：`body` 改径向光晕环境背景；新增 `.desk-left`（标题卡 + 7 行键盘操作，`<kbd>` 键帽）与 `.desk-right`（`#deskTowers` 四塔速查 + 鼠标操作）两个 `aria-hidden` 侧栏，媒体查询 `(min-width:1100px) and (min-height:560px) and (min-aspect-ratio: 4/3) and (hover:hover) and (pointer:fine)` 才显示，固定定位在画框两侧留白中心、宽度 `min(260px, 50vw - 28.125vh - 24px)`、`pointer-events:none`；主菜单 `.hint` 加 `id="menuHint"`。
+- **电脑端（JS）**：`keyCursor` 状态 + `defaultCursor()`（首个可放格）/ `moveCursor()`（方向键，按住可连续）/ `cursorAct()`（Enter 放下或选中）/ `keySelectedTower()`（U 升级、X/Delete 出售，光标下的塔也可直接操作）/ `syncCanvasCursor()`（按选区与悬停格切换 `copy / not-allowed / pointer / crosshair / default`）/ `cancelSelect()`；`contextmenu` 在选塔或预览状态下取消选塔并提示「已取消选塔」；`Esc` 两段语义（有选区先取消，无选区才暂停）；`drawGame` 叠加键盘光标 / 悬停格高亮框（有效青、金币不足橙、不可放红、塔黄）与 `keyCursor` 幽灵预览；`renderDeskTowers()` 从 `TOWERS` 生成四塔速查；`refreshMenu()` 按 `isTouchDevice()` 切换菜单提示；图鉴与 1-1 第一条教学同步键鼠说明；塔栏按钮点击后 `blur()`；`startRun/goMenu/showResult/pauseRun/resumeRun` 同步清理光标与指针。
+- **测试**：`tests/td.test.js` 新增用例「电脑端适配与移动端稳健性」（侧栏 DOM/媒体查询、text-size-adjust、输入框 16px、#hud touch-action、安全区左右、`keyCursor/moveCursor/cursorAct/syncCanvasCursor/renderDeskTowers`、鼠标右键文案等），共 21 个。
+
+### 9.3 验证
+
+- `node --test tests/td.test.js`：21 通过 / 0 失败；`node tests/bot.js`：5 关 S 级（3467 / 4085 / 4663 / 5073 / 5085，par 不变），数值零改动。
+- headless Chrome（CDP）实测 **444 项检查全部通过**：
+  - 视口矩阵（360×640 / 390×844 / 430×932 / 320×568 / 768×1024 触屏模拟，1280×720 / 1440×900 / 860×715 桌面）：菜单、图鉴、成就、选关、对局 HUD 的横向溢出、文字越界、最小字号（阈值 ≥9.4px，菜单实测最小 9.95px）、元素重叠与按钮高度；触屏视口用 `Input.dispatchTouchEvent` 真实手指拖动验证图鉴 / 成就 / 结算页 `scrollTop` 实际滚动并可拖回，桌面用滚轮验证。
+  - 桌面侧栏：1280×720 / 1440×900 / 1920×1080 / 1100×700 显示且不压舞台、不越屏、不拦截点击、四塔速查 4 条；1100×1000（宽高比不足）、860×715（窄）、768×1024 触屏、1280×720 触屏模拟均隐藏。
+  - 键盘全流程（1280×720）：`1` 选塔自动出光标 → `Enter` 放塔 → `Enter` 选塔 → `U` 两次升满（320→220→140→0）→ `X` 出售（→224）→ 方向键移动 + `Enter` 放塔（→24）→ `Enter` 选塔 → `U` 金币不足提示 → `X` 出售 → `Digit2` + `Esc` 仅取消选塔不暂停 → `Esc` 暂停 → `Esc` 继续 → `Space` 出击（第 1/8 波）→ `F` ×2/×3 → `Esc` 暂停 → `Enter` 继续。
+  - 鼠标（1280×720）：一点即放、悬停 `copy / not-allowed / pointer / default`、右键取消选塔、点塔升级（220→140）、出售（140→266）、× 关闭面板、暂停/继续；菜单提示桌面/触屏文案切换。
+  - 移动端触屏（390×844、320×568）：图鉴/成就真实拖动滚动与返回、设置页版本号、两段放塔（第一次预览不扣钱→第二次扣钱）、点塔升级（220→140）/出售（140→266）、出击、暂停/继续、退出本局返回选关、无塔放怪直至失败结算（评级/分数/按钮 ≥34px/结算页拖动滚动/点「再试一次」重开）。
+  - 横屏 844×390 触屏：旋转提示弹出并自动暂停、点「仍然横屏游玩」、继续对局、转回竖屏自动进入紧凑布局且无越界。
+- 已知限制：仍为 headless Chrome 模拟（含触摸模拟与安全区环境变量无法模拟的刘海裁切），未在真机 iOS/Android 上肉眼验证；`env(safe-area-inset-*)` 在非刘海设备上计算为 0。

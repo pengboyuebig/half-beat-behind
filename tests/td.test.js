@@ -557,6 +557,36 @@ test('图鉴数据齐全：每座塔 / 每种敌人都有说明与数值，页�
   assert.match(HTML, /a === 'help'/);
 });
 
+test('电脑端适配与移动端稳健性：桌面侧栏、键盘棋盘光标、指针反馈、滚动链与输入框字号', () => {
+  assert.match(HTML, /id="menuHint"/);
+  assert.match(HTML, /id="deskTowers"/);
+  assert.match(HTML, /class="desk-side desk-left"/);
+  assert.match(HTML, /class="desk-side desk-right"/);
+  assert.match(HTML, /@media \(min-width:1100px\) and \(min-height:560px\) and \(min-aspect-ratio: 4\/3\) and \(hover:hover\) and \(pointer:fine\)/);
+  assert.match(HTML, /\.desk-side\{display:none\}/);
+  // 移动端稳健性：禁止 iOS 自动放大文字、允许滚动容器手势、控件自身禁滚动、左右安全区、输入框 ≥16px
+  assert.match(HTML, /-webkit-text-size-adjust:100%;text-size-adjust:100%/);
+  assert.match(HTML, /font-size:max\(16px,\.92em\)/);
+  assert.match(HTML, /#hud\{[^}]*touch-action:none/);
+  assert.doesNotMatch(HTML, /html,body\{[^}]*touch-action:none/);
+  assert.doesNotMatch(HTML, /#stage\{[^}]*touch-action:none/);
+  assert.match(HTML, /#hud\{[^}]*safe-area-inset-left/);
+  assert.match(HTML, /\.screen\{[^}]*safe-area-inset-left/);
+  // 键盘棋盘光标与操作
+  assert.match(HTML, /let[^;\n]*keyCursor = null/);
+  assert.match(HTML, /function defaultCursor\(/);
+  assert.match(HTML, /function moveCursor\(/);
+  assert.match(HTML, /function cursorAct\(/);
+  assert.match(HTML, /function syncCanvasCursor\(/);
+  assert.match(HTML, /function renderDeskTowers\(/);
+  assert.match(HTML, /c === 'ArrowUp'/);
+  assert.match(HTML, /c === 'KeyU'/);
+  assert.match(HTML, /c === 'KeyX' \|\| c === 'Delete'/);
+  assert.match(HTML, /已取消选塔/);
+  const scripts = [...HTML.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x => x[1]);
+  scripts.forEach((s, i) => assert.doesNotThrow(() => new Function(s), 'script ' + i + ' 语法错误'));
+});
+
 test('回归：贪心机器人能通关全部战役、硬核与每日三张图（数值平衡基线）', () => {
   for (let i = 0; i < 5; i++){
     const r = simulate(E, 'campaign', i);
