@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060822">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="version" content="0.0.2">
 <title>慢半拍 · 你的飞船慢半拍</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -136,6 +137,7 @@ body{display:flex;align-items:center;justify-content:center}
 .pausetitle{font-size:2.1em;font-weight:900;letter-spacing:.3em;text-indent:.3em;color:#dfe8ff;text-shadow:0 0 .6em rgba(80,170,255,.4)}
 .pausetip{margin-top:.5em;font-size:1.1em;color:#a9b8ea;letter-spacing:.08em}
 
+.verline{margin-top:.35em;font-size:.82em;color:#67759f;letter-spacing:.1em;font-variant-numeric:tabular-nums}
 #toast{position:absolute;left:50%;bottom:calc(var(--u)*78);transform:translate(-50%,14px);z-index:9;background:rgba(12,16,44,.92);border:1px solid rgba(140,175,255,.35);color:#e6ecff;font-size:1.05em;padding:.55em 1.25em;border-radius:99em;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;white-space:nowrap;max-width:86%;overflow:hidden;text-overflow:ellipsis}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
@@ -184,6 +186,7 @@ body{display:flex;align-items:center;justify-content:center}
       </div>
       <div class="bestline">星章 <b id="medalInfo">★ 0 / 15</b> · 最佳 <b id="bestTitle">—</b></div>
       <div class="hint">Enter 进入战役 · 核心玩法：飞船永远走你 1 秒前的路</div>
+      <div class="verline" id="verTag">v0.0.2</div>
     </div>
   </div>
 
@@ -892,6 +895,7 @@ function createRun(cfg = {}){
 'use strict';
 const $ = id => document.getElementById(id);
 const stage = $('stage'), canvas = $('game'), ctx = canvas.getContext('2d');
+const VERSION = '0.0.2';
 const SAVE_KEY = 'mbb_save_v2';
 
 const hud = $('hud'), barFill = $('barFill'), tLeft = $('tLeft'), modeTag = $('modeTag'),
@@ -911,7 +915,7 @@ const ACHS = [
   { id: 'all_clear', name: '校准大师', desc: '通关战役全部 5 关', icon: '✦' },
   { id: 'all_s', name: '全图鉴 S', desc: '战役 5 关全部拿到 S 评级', icon: '✺' },
   { id: 'combo15', name: '连击成瘾', desc: '单局达成 15 连击', icon: '×' },
-  { id: 'no_shield', name: '只靠自己', desc: '不使用护盾通关任意战役关卡', icon: '盾' },
+  { id: 'no_shield', name: '只靠自己', desc: '未消耗护盾通关任意战役关卡', icon: '盾' },
   { id: 'endless_60', name: '越走越远 I', desc: '无尽模式单局存活 60 秒', icon: 'Ⅰ' },
   { id: 'endless_120', name: '越走越远 II', desc: '无尽模式单局存活 120 秒', icon: 'Ⅱ' },
   { id: 'daily_done', name: '今日打卡', desc: '完成一次每日挑战（撑满 60 秒）', icon: '日' },
@@ -2174,6 +2178,7 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('resize', doLayout);
 window.addEventListener('orientationchange', () => setTimeout(doLayout, 120));
 
+$('verTag').textContent = 'v' + VERSION;
 btnMute.textContent = Sfx.muted ? '静' : '音';
 btnMute.classList.toggle('off', Sfx.muted);
 
