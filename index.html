@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#060822">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>慢半拍 · 你的飞船慢半拍</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;width:100%;overflow:hidden;background:#02030c;color:#e8ecff;
+  font-family:system-ui,-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+  -webkit-user-select:none;user-select:none;touch-action:none;overscroll-behavior:none}
+body{display:flex;align-items:center;justify-content:center}
+.hidden{display:none!important}
+#stage{position:relative;overflow:hidden;background:#05061a;font-size:calc(var(--u,1px)*16);
+  touch-action:none;isolation:isolate}
+#stage.framed{border-radius:calc(var(--u)*22);box-shadow:0 0 calc(var(--u)*90) rgba(60,110,255,.22),0 0 0 1px rgba(120,160,255,.16)}
+#game{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+
+/* ---------- HUD ---------- */
+#hud{position:absolute;inset:0;pointer-events:none;z-index:3;
+  padding:calc(var(--u)*18 + env(safe-area-inset-top,0px)) calc(var(--u)*18) calc(var(--u)*18 + env(safe-area-inset-bottom,0px))}
+.hud-row{display:flex;justify-content:space-between;align-items:flex-start;gap:1em}
+.timebox{flex:1;max-width:60%}
+.timebar{height:.62em;border-radius:99em;background:rgba(120,150,255,.16);border:1px solid rgba(130,170,255,.26);overflow:hidden}
+.timebar i{display:block;height:100%;width:0;border-radius:99em;background:linear-gradient(90deg,#33e1ff,#8b7bff);transition:width .1s linear}
+.time-meta{display:flex;justify-content:space-between;margin-top:.42em;font-size:.92em;letter-spacing:.04em;color:#9fb2ff;font-variant-numeric:tabular-nums}
+.timebox.hot .timebar i{background:linear-gradient(90deg,#ff8a3c,#ff3d81)}
+.timebox.hot .time-meta{color:#ff7b99}
+.scorebox{text-align:right;line-height:1}
+.score-main{display:flex;align-items:baseline;justify-content:flex-end;gap:.35em}
+#scoreTxt{font-size:2.05em;font-weight:800;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 0 .5em rgba(80,190,255,.55)}
+#comboTxt{font-size:.95em;font-weight:800;color:#ffd166;transition:opacity .15s}
+.starbox{margin-top:.35em;font-size:1em;font-weight:700;color:#ffd166;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.lagtag{position:absolute;left:calc(var(--u)*18);bottom:calc(var(--u)*18 + env(safe-area-inset-bottom,0px));font-size:.92em;color:rgba(160,185,255,.72);letter-spacing:.04em}
+.hud-btns{position:absolute;right:calc(var(--u)*14);bottom:calc(var(--u)*14 + env(safe-area-inset-bottom,0px));display:flex;gap:calc(var(--u)*8);pointer-events:auto}
+.iconbtn{width:3.4em;height:3.4em;border-radius:50%;border:1px solid rgba(140,170,255,.32);background:rgba(10,14,40,.62);color:#cfe0ff;font-family:inherit;font-size:1em;font-weight:700;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.iconbtn:active{transform:scale(.93)}
+.iconbtn.off{color:#7d8bb5;border-color:rgba(120,140,200,.22)}
+
+/* ---------- screens ---------- */
+.screen{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  padding:calc(var(--u)*30 + env(safe-area-inset-top,0px)) calc(var(--u)*26) calc(var(--u)*30 + env(safe-area-inset-bottom,0px))}
+.screen.title{justify-content:space-between;background:linear-gradient(180deg,rgba(5,7,26,.88) 0%,rgba(5,7,26,.46) 40%,rgba(5,7,26,.5) 58%,rgba(5,7,26,.9) 100%)}
+.t-top{padding-top:.6em}
+.logo{font-size:4.3em;font-weight:900;letter-spacing:.12em;line-height:1.05;margin-right:-.12em;
+  background:linear-gradient(100deg,#7ef6ff 0%,#8fa8ff 45%,#d38bff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 .35em rgba(70,190,255,.35))}
+.tag{margin-top:.55em;font-size:1.18em;color:#b9c8ff;letter-spacing:.14em}
+.t-mid{flex:1;width:100%}
+.t-bot{width:100%;display:flex;flex-direction:column;align-items:center}
+.rules{list-style:none;text-align:left;display:inline-flex;flex-direction:column;gap:.62em;margin:0 auto .95em;font-size:1.08em;line-height:1.45;color:#d6deff}
+.rules li{display:flex;align-items:flex-start;gap:.55em}
+.rules b{color:#fff}
+.rules em{font-style:normal;color:#7ef6ff;font-weight:800}
+.dot{flex:none;width:.62em;height:.62em;border-radius:50%;margin-top:.42em}
+.dot.cyan{background:#3fe3ff;box-shadow:0 0 .5em #3fe3ff}
+.dot.pink{background:#ff4f86;box-shadow:0 0 .5em #ff4f86}
+.dot.gold{background:#ffd166;box-shadow:0 0 .5em #ffd166}
+.btn{pointer-events:auto;cursor:pointer;border:1px solid rgba(140,180,255,.35);color:#dfe9ff;background:rgba(120,150,255,.13);font-family:inherit;font-weight:700;font-size:1.2em;letter-spacing:.08em;border-radius:99em;padding:.72em 1.7em;line-height:1.1;transition:transform .08s ease,background .15s}
+.btn:active{transform:scale(.96)}
+.btn.primary{border:none;color:#fff;background:linear-gradient(95deg,#22c8ee,#7c6cff);font-size:1.42em;padding:.78em 2.7em;letter-spacing:.22em;text-indent:.22em;box-shadow:0 0 1.4em rgba(60,180,255,.45)}
+.btn.ghost{background:transparent;border-color:rgba(140,170,255,.22);color:#a9b6e8;font-size:1.05em}
+.bestline{margin-top:.95em;font-size:1.04em;color:#98a8dc;letter-spacing:.05em;font-variant-numeric:tabular-nums}
+.bestline b{color:#ffd166;font-weight:800}
+.hint{margin-top:.7em;font-size:.9em;color:#7382b3;letter-spacing:.05em}
+
+/* result */
+.screen.result{background:radial-gradient(120% 90% at 50% 38%,rgba(14,20,60,.86) 0%,rgba(4,6,22,.94) 70%);gap:.42em}
+.verdict{font-size:1.42em;font-weight:800;letter-spacing:.14em}
+.verdict.win{color:#7ef6ff;text-shadow:0 0 .6em rgba(70,220,255,.5)}
+.verdict.lose{color:#ff7b99;text-shadow:0 0 .6em rgba(255,80,130,.4)}
+.rating-row{display:flex;align-items:center;justify-content:center;margin:.3em 0 .1em}
+.rating{width:3.3em;height:3.3em;border-radius:50%;border:.13em solid currentColor;display:flex;align-items:center;justify-content:center;font-size:2.2em;font-weight:900;line-height:1;font-family:Georgia,"Times New Roman",serif;box-shadow:0 0 .7em rgba(255,255,255,.12),inset 0 0 .5em rgba(255,255,255,.08)}
+.rating[data-r="S"]{color:#ffd166;box-shadow:0 0 .8em rgba(255,209,102,.45),inset 0 0 .5em rgba(255,209,102,.18)}
+.rating[data-r="A"]{color:#5fe8ff;box-shadow:0 0 .7em rgba(95,232,255,.4),inset 0 0 .5em rgba(95,232,255,.15)}
+.rating[data-r="B"]{color:#b99bff;box-shadow:0 0 .6em rgba(185,155,255,.35),inset 0 0 .5em rgba(185,155,255,.14)}
+.rating[data-r="C"]{color:#93a2cc}
+.final-score{font-size:3.1em;font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 0 .45em rgba(90,180,255,.45)}
+.final-score small{font-size:.34em;font-weight:700;color:#9fb2ff;margin-left:.3em;vertical-align:.85em;letter-spacing:.1em}
+.breakdown{font-size:1.06em;color:#c4d0f7;letter-spacing:.03em;font-variant-numeric:tabular-nums}
+.flavor{font-size:1.2em;font-weight:700;color:#ffd166;letter-spacing:.16em;margin-top:.1em}
+.bestline .newrec{display:inline-block;margin-left:.4em;padding:.1em .55em;border-radius:99em;background:#ff4f86;color:#fff;font-size:.82em;font-weight:800;letter-spacing:.08em;animation:pop .5s ease}
+@keyframes pop{0%{transform:scale(.4)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+.btnrow{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.7em;margin-top:1em}
+.sharebox{margin-top:.8em;width:100%;max-width:24em}
+.sharebox input{width:100%;font:inherit;font-size:.95em;color:#dfe7ff;background:rgba(10,14,40,.7);border:1px solid rgba(140,170,255,.3);border-radius:.8em;padding:.6em .8em;text-align:left;-webkit-user-select:text;user-select:text}
+.sharehint{margin-top:.4em;font-size:.88em;color:#8b9bd0}
+
+/* pause */
+.screen.pause{background:rgba(4,6,22,.78)}
+.pausetitle{font-size:2.1em;font-weight:900;letter-spacing:.3em;text-indent:.3em;color:#dfe8ff;text-shadow:0 0 .6em rgba(80,170,255,.4)}
+.pausetip{margin-top:.5em;font-size:1.1em;color:#a9b8ea;letter-spacing:.08em}
+
+#toast{position:absolute;left:50%;bottom:calc(var(--u)*78);transform:translate(-50%,14px);z-index:9;background:rgba(12,16,44,.92);border:1px solid rgba(140,175,255,.35);color:#e6ecff;font-size:1.05em;padding:.55em 1.25em;border-radius:99em;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;white-space:nowrap;max-width:86%;overflow:hidden;text-overflow:ellipsis}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="game"></canvas>
+
+  <div id="hud" class="hidden">
+    <div class="hud-row">
+      <div class="timebox">
+        <div class="timebar"><i id="barFill"></i></div>
+        <div class="time-meta"><span>距信号稳定</span><span id="tLeft">90.0s</span></div>
+      </div>
+      <div class="scorebox">
+        <div class="score-main"><span id="scoreTxt">0</span><span id="comboTxt">×1.0</span></div>
+        <div class="starbox" id="starTxt">★ 0</div>
+      </div>
+    </div>
+    <div class="lagtag" id="lagTag">延迟 1.0s · 看虚线</div>
+    <div class="hud-btns">
+      <button class="iconbtn" id="btnMute" aria-label="声音开关">音</button>
+      <button class="iconbtn" id="btnPause" aria-label="暂停">Ⅱ</button>
+    </div>
+  </div>
+
+  <div id="screen-title" class="screen title">
+    <div class="t-top">
+      <div class="logo">慢半拍</div>
+      <div class="tag">你的飞船，慢半拍。</div>
+    </div>
+    <div class="t-mid"></div>
+    <div class="t-bot">
+      <ul class="rules">
+        <li><i class="dot cyan"></i><span>拖 <b>领航点</b>（空心环）· 触屏拖动 / 鼠标 / WASD</span></li>
+        <li><i class="dot pink"></i><span>看 <b>飞船</b>（箭头）永远走你 <em>1 秒前</em> 的路</span></li>
+        <li><i class="dot gold"></i><span>撑过 <b>90 秒</b> 光暴，顺路吃星屑</span></li>
+      </ul>
+      <button class="btn primary" id="btnStart">开 始</button>
+      <div class="bestline">最佳纪录 <b id="bestTitle">—</b></div>
+      <div class="hint">Enter / 空格 开始 · 虚线就是它接下来要走的路</div>
+    </div>
+  </div>
+
+  <div id="screen-result" class="screen result hidden">
+    <div class="verdict" id="verdict">信号稳定 · 通关</div>
+    <div class="rating-row"><div class="rating" id="rating" data-r="A">A</div></div>
+    <div class="final-score"><span id="finalScore">0</span><small>分</small></div>
+    <div class="breakdown" id="breakdown"></div>
+    <div class="flavor" id="flavor"></div>
+    <div class="bestline">最佳纪录 <b id="bestResult">—</b><span id="newRecord" class="newrec hidden">新纪录</span></div>
+    <div class="btnrow">
+      <button class="btn primary" id="btnAgain">再来一局</button>
+      <button class="btn" id="btnShare">分享成绩</button>
+      <button class="btn ghost" id="btnHome">标题</button>
+    </div>
+    <div class="sharebox hidden" id="sharebox">
+      <input id="shareText" readonly>
+      <div class="sharehint">长按全选复制上面的文案</div>
+    </div>
+  </div>
+
+  <div id="screen-pause" class="screen pause hidden">
+    <div class="pausetitle">已 暂 停</div>
+    <div class="pausetip">深呼吸，再校准。</div>
+    <div class="btnrow">
+      <button class="btn primary" id="btnResume">继续</button>
+      <button class="btn" id="btnRestart2">重新开始</button>
+      <button class="btn ghost" id="btnHome2">标题</button>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+</div>
+
+<script>
+/* =========================================================
+   ENGINE — pure game logic, no DOM (also runs in Node)
+   ========================================================= */
+// ===ENGINE_START===
+const TICK = 1 / 60;
+const TAU = Math.PI * 2;
+const SHIP_R = 13, STAR_R = 9, ORB_R = 9;
+const ORB_TELE = 1.2;
+const PYLON_TELE = 1.9, PYLON_ACT = 0.35, PYLON_FADE = 0.15, PYLON_DMG_R = 72;
+const WALL_TELE = 2.0, WALL_ACT = 8.5, WALL_FADE = 0.6, WALL_HALF = 6;
+
+function mulberry32(seed){
+  let a = seed >>> 0;
+  return function(){
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function createRun(cfg = {}){
+  const W = cfg.W || 540;
+  const H = cfg.H || 960;
+  const duration = cfg.duration ?? 90;
+  const protect = cfg.protect ?? 8;
+  const lagTicks = cfg.lagTicks ?? 60;
+  const god = !!cfg.god;
+  const demo = !!cfg.demo;
+  const rnd = mulberry32((cfg.seed ?? 20261226) >>> 0);
+  const clamp = (v, a, b) => v < a ? a : (v > b ? b : v);
+  const rrange = (a, b) => a + (b - a) * rnd();
+  const margin = 24;
+
+  const N = lagTicks + 1;
+  const histX = new Float64Array(N).fill(W / 2);
+  const histY = new Float64Array(N).fill(H / 2);
+
+  let tick = 0;
+  let status = 'playing';
+  const leader = { x: W / 2, y: H / 2 };
+  const ship = { x: W / 2, y: H / 2, vx: 0, vy: 0, angle: -Math.PI / 2 };
+  const events = [];
+
+  let stars = null, starCount = 0, combo = 0, starPoints = 0, mult = 1;
+  let nextStarAt = demo ? Infinity : 1.2;
+
+  const orbs = [], walls = [], pylons = [];
+  let nextOrbAt = demo ? Infinity : protect;
+  let nextWallAt = demo ? Infinity : (cfg.wallAt ?? 36);
+  let nextPylonAt = demo ? Infinity : (cfg.pylonAt ?? 62);
+  let wallIdx = 0;
+
+  function shipIndex(){ return ((tick - lagTicks) % N + N) % N; }
+
+  function spawnStar(){
+    let x = W / 2, y = H / 2, ok = false;
+    for (let i = 0; i < 18 && !ok; i++){
+      x = rrange(70, W - 70);
+      y = rrange(90, H - 90);
+      const ds = (x - ship.x) * (x - ship.x) + (y - ship.y) * (y - ship.y);
+      const dl = (x - leader.x) * (x - leader.x) + (y - leader.y) * (y - leader.y);
+      ok = ds > 120 * 120 && dl > 90 * 90;
+    }
+    stars = { x, y, life: 7, max: 7 };
+    events.push({ type: 'starSpawn', x, y });
+  }
+
+  function step(input){
+    if (status !== 'playing') return;
+
+    if (input){
+      if (input.absX != null){
+        leader.x = clamp(input.absX, margin, W - margin);
+        leader.y = clamp(input.absY, margin, H - margin);
+      } else if (input.dx || input.dy){
+        leader.x = clamp(leader.x + input.dx, margin, W - margin);
+        leader.y = clamp(leader.y + input.dy, margin, H - margin);
+      }
+    }
+    tick++;
+    histX[tick % N] = leader.x;
+    histY[tick % N] = leader.y;
+
+    const sidx = shipIndex();
+    const nx = histX[sidx], ny = histY[sidx];
+    const nidx = (sidx + 1) % N;
+    const dvx = histX[nidx] - nx, dvy = histY[nidx] - ny;
+    ship.x = nx; ship.y = ny;
+    ship.vx = dvx / TICK; ship.vy = dvy / TICK;
+    if (dvx * dvx + dvy * dvy > 0.5){
+      const ta = Math.atan2(dvy, dvx);
+      let da = ta - ship.angle;
+      while (da > Math.PI) da -= TAU;
+      while (da < -Math.PI) da += TAU;
+      ship.angle += da * 0.4;
+    }
+
+    const t = tick * TICK;
+
+    if (!demo){
+      /* ---- star ---- */
+      if (stars){
+        stars.life -= TICK;
+        const dx = ship.x - stars.x, dy = ship.y - stars.y;
+        if (dx * dx + dy * dy < (SHIP_R + STAR_R + 4) * (SHIP_R + STAR_R + 4)){
+          combo += 1;
+          mult = 1 + Math.min(combo - 1, 10) * 0.1;
+          const pts = Math.round(50 * mult);
+          starPoints += pts; starCount += 1;
+          events.push({ type: 'star', x: stars.x, y: stars.y, pts, combo });
+          stars = null; nextStarAt = t + 1.6;
+        } else if (stars.life <= 0){
+          if (combo > 0) events.push({ type: 'comboBreak', x: stars.x, y: stars.y });
+          combo = 0; mult = 1;
+          stars = null; nextStarAt = t + 1.0;
+        }
+      } else if (t >= nextStarAt && t < duration - 1){
+        spawnStar();
+      }
+
+      /* ---- orbs ---- */
+      if (t >= nextOrbAt && t < duration - 0.4){
+        const n = 1 + (t >= 34 ? 1 : 0) + (t >= 72 ? 1 : 0);
+        const prog = clamp((t - protect) / Math.max(1, duration - protect), 0, 1);
+        const speed = 240 + 110 * prog;
+        for (let k = 0; k < n; k++){
+          const side = Math.floor(rnd() * 4);
+          let sx, sy;
+          if (side === 0){ sx = rrange(0.08 * W, 0.92 * W); sy = 0; }
+          else if (side === 1){ sx = W; sy = rrange(0.06 * H, 0.94 * H); }
+          else if (side === 2){ sx = rrange(0.08 * W, 0.92 * W); sy = H; }
+          else { sx = 0; sy = rrange(0.06 * H, 0.94 * H); }
+          let tx, ty;
+          if (rnd() < 0.5){
+            const a = rnd() * TAU, rr = rrange(20, 120);
+            tx = clamp(ship.x + Math.cos(a) * rr, 70, W - 70);
+            ty = clamp(ship.y + Math.sin(a) * rr, 90, H - 90);
+          } else {
+            tx = rrange(70, W - 70); ty = rrange(90, H - 90);
+          }
+          let dx = tx - sx, dy = ty - sy, len = Math.hypot(dx, dy);
+          if (len < 160){
+            tx = clamp(W - sx + rrange(-100, 100), 80, W - 80);
+            ty = clamp(H - sy + rrange(-100, 100), 90, H - 90);
+            dx = tx - sx; dy = ty - sy; len = Math.hypot(dx, dy);
+          }
+          if (len < 100) continue;
+          orbs.push({ x: sx, y: sy, dx: dx / len, dy: dy / len, speed, age: 0, active: false });
+          events.push({ type: 'orbTele', x: sx, y: sy });
+        }
+        const interval = 1.55 - 0.62 * prog;
+        nextOrbAt = t + interval;
+      }
+      for (let i = orbs.length - 1; i >= 0; i--){
+        const o = orbs[i]; o.age += TICK;
+        if (!o.active){
+          if (o.age >= ORB_TELE){ o.active = true; o.age = 0; events.push({ type: 'orbFire', x: o.x, y: o.y }); }
+        } else {
+          o.x += o.dx * o.speed * TICK;
+          o.y += o.dy * o.speed * TICK;
+          if (o.x < -60 || o.x > W + 60 || o.y < -60 || o.y > H + 60){ orbs.splice(i, 1); }
+        }
+      }
+
+      /* ---- walls ---- */
+      if (t >= nextWallAt && walls.length === 0 && t < duration - 1){
+        const idx = wallIdx++;
+        const omega = (0.62 + 0.06 * Math.min(idx, 3)) * (idx % 2 === 0 ? 1 : -1);
+        walls.push({ ang: rnd() * Math.PI, omega, phase: 'tele', tt: 0 });
+        nextWallAt = t + 15.5;
+        events.push({ type: 'wallTele' });
+      }
+    }
+
+    for (let i = walls.length - 1; i >= 0; i--){
+      const w = walls[i]; w.tt += TICK;
+      if (w.phase === 'tele'){
+        if (w.tt >= WALL_TELE){ w.phase = 'active'; w.tt = 0; events.push({ type: 'wallOn' }); }
+      } else if (w.phase === 'active'){
+        w.ang += w.omega * TICK;
+        if (w.tt >= WALL_ACT){ w.phase = 'fade'; w.tt = 0; }
+      } else if (w.tt >= WALL_FADE){
+        walls.splice(i, 1);
+      }
+    }
+
+    if (!demo){
+      /* ---- pylons ---- */
+      if (t >= nextPylonAt && t < duration - 0.6){
+        if (pylons.length < 3){
+          let px, py;
+          if (rnd() < 0.45){
+            const a = rnd() * TAU, d = rrange(70, 150);
+            px = clamp(ship.x + Math.cos(a) * d, 70, W - 70);
+            py = clamp(ship.y + Math.sin(a) * d, 80, H - 80);
+          } else {
+            px = rrange(70, W - 70); py = rrange(80, H - 80);
+          }
+          pylons.push({ x: px, y: py, t: 0, seed: Math.floor(rnd() * 1e6) });
+          events.push({ type: 'pylonTele', x: px, y: py });
+        }
+        const prog = clamp((t - 62) / 28, 0, 1);
+        nextPylonAt = t + (2.9 - 1.0 * prog);
+      }
+      for (let i = pylons.length - 1; i >= 0; i--){
+        const p = pylons[i];
+        const was = p.t; p.t += TICK;
+        if (was < PYLON_TELE && p.t >= PYLON_TELE) events.push({ type: 'pylonBoom', x: p.x, y: p.y });
+        if (p.t >= PYLON_TELE + PYLON_ACT + PYLON_FADE) pylons.splice(i, 1);
+      }
+
+      /* ---- collisions & finish ---- */
+      if (status === 'playing'){
+        if (!god){
+          let hitBy = null;
+          for (const o of orbs){
+            if (o.active){
+              const ddx = ship.x - o.x, ddy = ship.y - o.y;
+              if (ddx * ddx + ddy * ddy < (SHIP_R + ORB_R) * (SHIP_R + ORB_R)){ hitBy = 'orb'; break; }
+            }
+          }
+          if (!hitBy){
+            for (const w of walls){
+              if (w.phase === 'active'){
+                const px = ship.x - W / 2, py = ship.y - H / 2;
+                const d = Math.abs(-px * Math.sin(w.ang) + py * Math.cos(w.ang));
+                if (d < SHIP_R + WALL_HALF){ hitBy = 'wall'; break; }
+              }
+            }
+          }
+          if (!hitBy){
+            for (const p of pylons){
+              if (p.t >= PYLON_TELE && p.t < PYLON_TELE + PYLON_ACT){
+                const ddx = ship.x - p.x, ddy = ship.y - p.y;
+                if (ddx * ddx + ddy * ddy < (SHIP_R + PYLON_DMG_R) * (SHIP_R + PYLON_DMG_R)){ hitBy = 'pylon'; break; }
+              }
+            }
+          }
+          if (hitBy){ status = 'lost'; events.push({ type: 'hit', x: ship.x, y: ship.y, by: hitBy }); }
+        }
+        if (status === 'playing' && t >= duration){ status = 'won'; events.push({ type: 'win', x: ship.x, y: ship.y }); }
+      }
+    }
+  }
+
+  return {
+    W, H, duration, lagTicks, god, demo,
+    step,
+    events,
+    get t(){ return Math.min(tick * TICK, duration); },
+    get status(){ return status; },
+    get leader(){ return leader; },
+    get ship(){ return ship; },
+    get stars(){ return stars; },
+    get orbs(){ return orbs; },
+    get walls(){ return walls; },
+    get pylons(){ return pylons; },
+    get combo(){ return combo; },
+    get mult(){ return mult; },
+    get starCount(){ return starCount; },
+    get starPoints(){ return starPoints; },
+    get score(){ return Math.floor(Math.min(tick * TICK, duration)) * 10 + starPoints; },
+    getFuturePath(){
+      const p = [];
+      const sidx = shipIndex();
+      for (let k = 0; k <= lagTicks; k++){
+        const i = (sidx + k) % N;
+        p.push({ x: histX[i], y: histY[i] });
+      }
+      return p;
+    }
+  };
+}
+// ===ENGINE_END===
+</script>
+
+<script>
+/* =========================================================
+   MAIN — DOM, input, audio, rendering, game flow
+   ========================================================= */
+// ===MAIN_START===
+(function(){
+'use strict';
+const $ = id => document.getElementById(id);
+const stage = $('stage'), canvas = $('game'), ctx = canvas.getContext('2d');
+const KEY_BEST = 'mbb_best_v1', KEY_MUTE = 'mbb_mute_v1';
+const clamp = (v, a, b) => v < a ? a : (v > b ? b : v);
+
+const hud = $('hud'), barFill = $('barFill'), tLeft = $('tLeft'), scoreTxt = $('scoreTxt'),
+      comboTxt = $('comboTxt'), starTxt = $('starTxt'), lagTag = $('lagTag'),
+      timebox = document.querySelector('.timebox');
+const screens = { title: $('screen-title'), result: $('screen-result'), pause: $('screen-pause') };
+const bestTitle = $('bestTitle');
+const verdictEl = $('verdict'), ratingEl = $('rating'), finalScoreEl = $('finalScore'),
+      breakdownEl = $('breakdown'), flavorEl = $('flavor'), bestResultEl = $('bestResult'),
+      newRecordEl = $('newRecord'), sharebox = $('sharebox'), shareText = $('shareText'),
+      toastEl = $('toast');
+const btnMute = $('btnMute');
+
+let sim = null, demoSim = null;
+let mode = 'demo';            // demo | playing | dying | paused | result
+let prePause = null;
+let acc = 0, lastTs = 0, dyingT = 0, visT = 0;
+let hideShip = false;
+let curH = 960;
+let view = { s: 1, oy: 0, sw: 540, sh: 960, dpr: 1 };
+let bgCanvas = null, bgStars = [];
+let parts = [], rings = [], floats = [], flash = 0, shake = 0;
+let lastTickSec = -1;
+
+const qp = new URLSearchParams(location.search);
+const DBG = {
+  god: qp.has('god'),
+  dur: qp.has('dur') ? Math.max(1, parseFloat(qp.get('dur')) || 90) : 90,
+  lag: qp.has('lag') ? Math.max(0.05, parseFloat(qp.get('lag')) || 1) : 1,
+  protect: qp.has('protect') ? Math.max(0, parseFloat(qp.get('protect')) || 0) : 8,
+  wallAt: qp.has('wallAt') ? Math.max(0, parseFloat(qp.get('wallAt')) || 0) : 36,
+  pylonAt: qp.has('pylonAt') ? Math.max(0, parseFloat(qp.get('pylonAt')) || 0) : 62
+};
+
+function loadBest(){ try { return parseInt(localStorage.getItem(KEY_BEST), 10) || 0; } catch(e){ return 0; } }
+function saveBest(v){ try { localStorage.setItem(KEY_BEST, String(v)); } catch(e){} }
+
+/* ---------------- audio (all synthesized, no assets) ---------------- */
+const Sfx = (() => {
+  let ac = null, master = null, muted = false;
+  try { muted = localStorage.getItem(KEY_MUTE) === '1'; } catch(e){}
+  function ensure(){
+    if (ac){ if (ac.state === 'suspended') ac.resume().catch(() => {}); return; }
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      ac = new AC();
+      master = ac.createGain();
+      master.gain.value = muted ? 0 : 0.5;
+      master.connect(ac.destination);
+    } catch(e){ ac = null; }
+  }
+  function tone(f0, f1, dur, type, vol, when = 0){
+    if (!ac || muted) return;
+    try {
+      const t0 = ac.currentTime + when;
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'sine';
+      o.frequency.setValueAtTime(Math.max(24, f0), t0);
+      if (f1 && f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(24, f1), t0 + dur);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t0 + 0.014);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g); g.connect(master);
+      o.start(t0); o.stop(t0 + dur + 0.03);
+    } catch(e){}
+  }
+  function noise(dur, vol, freq, q, when = 0){
+    if (!ac || muted) return;
+    try {
+      const t0 = ac.currentTime + when;
+      const len = Math.max(1, Math.floor(ac.sampleRate * dur));
+      const buf = ac.createBuffer(1, len, ac.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      const src = ac.createBufferSource(); src.buffer = buf;
+      const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = freq || 1200; f.Q.value = q || 0.8;
+      const g = ac.createGain(); g.gain.value = vol || 0.2;
+      src.connect(f); f.connect(g); g.connect(master);
+      src.start(t0);
+    } catch(e){}
+  }
+  return {
+    ensure,
+    get muted(){ return muted; },
+    toggle(){
+      muted = !muted;
+      try { localStorage.setItem(KEY_MUTE, muted ? '1' : '0'); } catch(e){}
+      if (master) master.gain.value = muted ? 0 : 0.5;
+      return muted;
+    },
+    click(){ ensure(); tone(660, 920, 0.09, 'triangle', 0.14); },
+    star(combo){
+      ensure();
+      const base = 680 * Math.pow(1.035, Math.min(combo || 0, 14));
+      tone(base, base, 0.1, 'sine', 0.15);
+      tone(base * 1.5, base * 1.5, 0.14, 'triangle', 0.11, 0.055);
+      tone(base * 2, base * 2, 0.18, 'sine', 0.08, 0.11);
+    },
+    starSpawn(){ ensure(); tone(1050, 1050, 0.1, 'sine', 0.035); },
+    comboBreak(){ ensure(); tone(300, 160, 0.18, 'sine', 0.1); },
+    orbTele(){ ensure(); tone(520, 520, 0.05, 'square', 0.02); },
+    orbFire(){ ensure(); tone(620, 180, 0.16, 'sawtooth', 0.06); noise(0.12, 0.045, 2400, 1); },
+    wallTele(){ ensure(); tone(180, 260, 0.5, 'sawtooth', 0.03); },
+    wallOn(){ ensure(); tone(120, 92, 0.6, 'sawtooth', 0.09); noise(0.3, 0.07, 500, 1); },
+    pylonTele(){ ensure(); tone(340, 760, 0.45, 'sine', 0.045); },
+    pylonBoom(){ ensure(); noise(0.3, 0.24, 800, 1); tone(140, 45, 0.3, 'sine', 0.2); },
+    hit(){ ensure(); noise(0.45, 0.34, 900, 0.8); tone(180, 40, 0.5, 'sawtooth', 0.24); },
+    win(){ ensure(); [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => tone(f, f, 0.32, 'triangle', 0.15, i * 0.11)); },
+    lose(){ ensure(); [330, 262, 196, 131].forEach((f, i) => tone(f, f * 0.94, 0.34, 'triangle', 0.13, i * 0.13)); },
+    tick(){ ensure(); tone(880, 880, 0.06, 'square', 0.04); }
+  };
+})();
+
+/* ---------------- fx ---------------- */
+function burst(x, y, n, colors, spdMin, spdMax, life, size){
+  for (let i = 0; i < n; i++){
+    const a = Math.random() * TAU, sp = spdMin + Math.random() * (spdMax - spdMin);
+    parts.push({
+      x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+      life: life * (0.6 + Math.random() * 0.6), max: life,
+      size: size * (0.6 + Math.random() * 0.8),
+      color: colors[Math.floor(Math.random() * colors.length)]
+    });
+  }
+}
+function addRing(x, y, r0, r1, life, color, width){
+  rings.push({ x, y, r0, r1, r: r0, life, max: life, color, width });
+}
+function addFloat(x, y, text, color){ floats.push({ x, y, text, color, life: 0.9, max: 0.9 }); }
+
+function updateFx(dt){
+  for (let i = parts.length - 1; i >= 0; i--){
+    const p = parts[i]; p.life -= dt;
+    if (p.life <= 0){ parts.splice(i, 1); continue; }
+    p.vx *= Math.exp(-2.4 * dt); p.vy *= Math.exp(-2.4 * dt); p.vy += 40 * dt;
+    p.x += p.vx * dt; p.y += p.vy * dt;
+  }
+  for (let i = rings.length - 1; i >= 0; i--){
+    const r = rings[i]; r.life -= dt;
+    if (r.life <= 0){ rings.splice(i, 1); continue; }
+    r.r = r.r0 + (r.r1 - r.r0) * (1 - r.life / r.max);
+  }
+  for (let i = floats.length - 1; i >= 0; i--){
+    const f = floats[i]; f.life -= dt;
+    if (f.life <= 0){ floats.splice(i, 1); continue; }
+    f.y -= 34 * dt;
+  }
+  if (flash > 0) flash = Math.max(0, flash - dt * 3.4);
+  if (shake > 0) shake = Math.max(0, shake - dt * 60);
+}
+
+function drainEvents(s, isDemo){
+  const ev = s.events;
+  for (let i = 0; i < ev.length; i++){
+    const e = ev[i];
+    switch (e.type){
+      case 'starSpawn':
+        Sfx.starSpawn();
+        addRing(e.x, e.y, 8, 26, 0.45, [255, 209, 102], 2);
+        break;
+      case 'star':
+        Sfx.star(e.combo);
+        burst(e.x, e.y, 16, [[255, 215, 110], [255, 240, 180], [255, 180, 80]], 60, 260, 0.55, 3.2);
+        addRing(e.x, e.y, 10, 54, 0.4, [255, 215, 120], 3);
+        addFloat(e.x, e.y - 18, '+' + e.pts, '255,224,130');
+        break;
+      case 'comboBreak':
+        Sfx.comboBreak();
+        addFloat(e.x, e.y - 12, '连击中断', '255,140,160');
+        break;
+      case 'orbTele': Sfx.orbTele(); break;
+      case 'orbFire':
+        Sfx.orbFire();
+        burst(e.x, e.y, 6, [[255, 90, 140], [255, 160, 190]], 40, 150, 0.3, 2.4);
+        break;
+      case 'wallTele': Sfx.wallTele(); break;
+      case 'wallOn': Sfx.wallOn(); shake = Math.max(shake, 5); break;
+      case 'pylonTele': Sfx.pylonTele(); break;
+      case 'pylonBoom':
+        Sfx.pylonBoom();
+        burst(e.x, e.y, 22, [[255, 120, 90], [255, 210, 150], [255, 80, 120]], 80, 340, 0.5, 3);
+        addRing(e.x, e.y, 30, 80, 0.3, [255, 150, 100], 3);
+        shake = Math.max(shake, 7);
+        break;
+      case 'hit':
+        Sfx.hit();
+        burst(e.x, e.y, 46, [[255, 255, 255], [120, 230, 255], [255, 90, 140], [255, 200, 140]], 90, 520, 0.8, 4);
+        addRing(e.x, e.y, 10, 120, 0.5, [255, 120, 150], 4);
+        flash = 1; shake = 22;
+        break;
+      case 'win':
+        Sfx.win();
+        burst(s.ship.x, s.ship.y, 60, [[255, 215, 110], [120, 230, 255], [190, 150, 255]], 100, 520, 1.1, 4);
+        addRing(s.ship.x, s.ship.y, 12, 160, 0.7, [255, 215, 120], 4);
+        break;
+    }
+  }
+  ev.length = 0;
+}
+
+/* ---------------- layout & cached background ---------------- */
+function rrect(c, x, y, w, h, r){
+  c.beginPath();
+  c.moveTo(x + r, y);
+  c.arcTo(x + w, y, x + w, y + h, r);
+  c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r);
+  c.arcTo(x, y, x + w, y, r);
+  c.closePath();
+}
+
+function prepBg(fh){
+  const cw = canvas.width, ch = canvas.height;
+  if (!bgCanvas) bgCanvas = document.createElement('canvas');
+  bgCanvas.width = cw; bgCanvas.height = ch;
+  const b = bgCanvas.getContext('2d');
+  const g = b.createLinearGradient(0, 0, 0, ch);
+  g.addColorStop(0, '#060822'); g.addColorStop(0.52, '#0a0c2e'); g.addColorStop(1, '#140b33');
+  b.fillStyle = g; b.fillRect(0, 0, cw, ch);
+  const k = view.dpr * view.s;
+  b.setTransform(k, 0, 0, k, 0, view.oy * k);
+  const W = 540, H = fh;
+  let rg = b.createRadialGradient(W * 0.18, H * 0.2, 0, W * 0.18, H * 0.2, 420);
+  rg.addColorStop(0, 'rgba(110,80,255,0.16)'); rg.addColorStop(1, 'rgba(110,80,255,0)');
+  b.fillStyle = rg; b.fillRect(0, 0, W, H);
+  rg = b.createRadialGradient(W * 0.85, H * 0.8, 0, W * 0.85, H * 0.8, 400);
+  rg.addColorStop(0, 'rgba(40,190,255,0.10)'); rg.addColorStop(1, 'rgba(40,190,255,0)');
+  b.fillStyle = rg; b.fillRect(0, 0, W, H);
+  b.strokeStyle = 'rgba(110,150,255,0.055)'; b.lineWidth = 1;
+  b.beginPath();
+  for (let x = 54; x < W; x += 54){ b.moveTo(x, 0); b.lineTo(x, H); }
+  for (let y = 54; y < H; y += 54){ b.moveTo(0, y); b.lineTo(W, y); }
+  b.stroke();
+  b.strokeStyle = 'rgba(120,165,255,0.26)'; b.lineWidth = 2;
+  rrect(b, 5, 5, W - 10, H - 10, 26); b.stroke();
+  b.setTransform(1, 0, 0, 1, 0, 0);
+
+  bgStars = [];
+  const cnt = Math.max(36, Math.round(64 * (view.sw * view.sh) / (390 * 844)));
+  for (let i = 0; i < cnt; i++){
+    bgStars.push({
+      x: Math.random() * cw, y: Math.random() * ch,
+      r: (0.7 + Math.random() * 1.4) * view.dpr * Math.max(0.8, view.s),
+      ph: Math.random() * TAU, tw: 0.6 + Math.random() * 1.8,
+      sp: (0.004 + Math.random() * 0.012) * ch * 0.25,
+      a: 0.2 + Math.random() * 0.45
+    });
+  }
+}
+
+function refreshView(){
+  const fh = sim ? sim.H : curH;
+  view.oy = (view.sh - fh * view.s) / 2;
+  prepBg(fh);
+}
+
+function newDemo(){
+  demoSim = createRun({ W: 540, H: curH, demo: true, seed: 7 });
+}
+
+function doLayout(){
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const portrait = (vw / vh) < 0.62;
+  let sw, sh;
+  if (portrait){ sw = vw; sh = vh; }
+  else { sh = vh; sw = Math.min(vw, Math.round(vh * 9 / 16)); }
+  stage.classList.toggle('framed', !portrait);
+  stage.style.width = sw + 'px';
+  stage.style.height = sh + 'px';
+  stage.style.setProperty('--u', (sw / 540) + 'px');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  canvas.width = Math.max(1, Math.round(sw * dpr));
+  canvas.height = Math.max(1, Math.round(sh * dpr));
+  view.sw = sw; view.sh = sh; view.dpr = dpr; view.s = sw / 540;
+  curH = clamp(Math.round(540 * sh / sw), 820, 1400);
+  if (mode === 'demo') newDemo();
+  refreshView();
+}
+
+/* ---------------- input ---------------- */
+const keys = new Set();
+let touchId = null, lastTX = 0, lastTY = 0, pendDX = 0, pendDY = 0, mouseAbs = null;
+
+function toLogical(cx, cy){
+  const r = canvas.getBoundingClientRect();
+  return { x: (cx - r.left) / view.s, y: (cy - r.top - view.oy) / view.s };
+}
+
+canvas.addEventListener('pointerdown', e => {
+  Sfx.ensure();
+  if (e.pointerType === 'mouse'){ mouseAbs = toLogical(e.clientX, e.clientY); return; }
+  if (touchId !== null) return;
+  touchId = e.pointerId; lastTX = e.clientX; lastTY = e.clientY;
+  try { canvas.setPointerCapture(e.pointerId); } catch(err){}
+});
+canvas.addEventListener('pointermove', e => {
+  if (e.pointerType === 'mouse'){
+    mouseAbs = toLogical(e.clientX, e.clientY);
+    return;
+  }
+  if (e.pointerId !== touchId) return;
+  const sens = 1.18;
+  pendDX += (e.clientX - lastTX) * sens / view.s;
+  pendDY += (e.clientY - lastTY) * sens / view.s;
+  lastTX = e.clientX; lastTY = e.clientY;
+});
+function endTouch(e){ if (e.pointerId === touchId) touchId = null; }
+canvas.addEventListener('pointerup', endTouch);
+canvas.addEventListener('pointercancel', endTouch);
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+window.addEventListener('keydown', e => {
+  const c = e.code;
+  if (c === 'Space' || c === 'ArrowLeft' || c === 'ArrowRight' || c === 'ArrowUp' || c === 'ArrowDown' || c === 'Enter') e.preventDefault();
+  if (e.repeat) return;
+  keys.add(c);
+  if (c === 'Enter' || c === 'Space'){
+    if (mode === 'demo' || mode === 'result'){ startRun(); return; }
+    if (mode === 'paused'){ resumeRun(); return; }
+  }
+  if (c === 'KeyR' && (mode === 'result' || mode === 'paused')){ startRun(); return; }
+  if (c === 'KeyM'){ toggleMute(); return; }
+  if (c === 'KeyP'){
+    if (mode === 'playing') pauseRun(); else if (mode === 'paused') resumeRun();
+    return;
+  }
+  if (c === 'Escape'){
+    if (mode === 'playing') pauseRun();
+    else if (mode === 'paused') resumeRun();
+    else if (mode === 'result') goTitle();
+  }
+});
+window.addEventListener('keyup', e => keys.delete(e.code));
+window.addEventListener('blur', () => keys.clear());
+
+function resetInput(){
+  keys.clear(); pendDX = 0; pendDY = 0; touchId = null; mouseAbs = null;
+}
+
+function buildInput(){
+  let kx = 0, ky = 0;
+  if (keys.has('ArrowLeft') || keys.has('KeyA')) kx -= 1;
+  if (keys.has('ArrowRight') || keys.has('KeyD')) kx += 1;
+  if (keys.has('ArrowUp') || keys.has('KeyW')) ky -= 1;
+  if (keys.has('ArrowDown') || keys.has('KeyS')) ky += 1;
+  if (kx || ky){
+    const len = Math.hypot(kx, ky), sp = 640 * TICK;
+    return { dx: kx / len * sp, dy: ky / len * sp };
+  }
+  if (pendDX !== 0 || pendDY !== 0){
+    const r = { dx: pendDX, dy: pendDY };
+    pendDX = 0; pendDY = 0;
+    return r;
+  }
+  if (mouseAbs) return { absX: mouseAbs.x, absY: mouseAbs.y };
+  return null;
+}
+
+function demoInput(s, t){
+  const cx = s.W / 2, cy = s.H / 2;
+  return {
+    absX: cx + 150 * Math.sin(t * 0.85 + 0.4) + 36 * Math.sin(t * 1.9),
+    absY: cy + (s.H * 0.34) * Math.sin(t * 1.12 + 0.3)
+  };
+}
+
+/* ---------------- flow ---------------- */
+function showScreen(name){
+  screens.title.classList.toggle('hidden', name !== 'title');
+  screens.result.classList.toggle('hidden', name !== 'result');
+  screens.pause.classList.toggle('hidden', name !== 'pause');
+}
+function showHud(v){ hud.classList.toggle('hidden', !v); }
+function updateBestTitle(){ const b = loadBest(); bestTitle.textContent = b > 0 ? b : '—'; }
+
+function startRun(){
+  Sfx.ensure(); Sfx.click();
+  const seed = (Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0;
+  sim = createRun({
+    W: 540, H: curH, seed,
+    duration: DBG.dur, protect: DBG.protect,
+    lagTicks: Math.round(DBG.lag * 60), god: DBG.god,
+    wallAt: DBG.wallAt, pylonAt: DBG.pylonAt
+  });
+  mode = 'playing';
+  acc = 0; dyingT = 0; hideShip = false; lastTickSec = -1;
+  parts = []; rings = []; floats = []; flash = 0; shake = 0;
+  resetInput();
+  showScreen(null); showHud(true);
+  lagTag.textContent = '延迟 ' + (sim.lagTicks / 60).toFixed(1) + 's · 看虚线';
+  refreshView();
+  updateHud();
+}
+
+function pauseRun(){
+  if (mode !== 'playing') return;
+  prePause = mode; mode = 'paused'; resetInput();
+  showScreen('pause');
+}
+function resumeRun(){
+  if (mode !== 'paused') return;
+  mode = prePause || 'playing'; prePause = null; acc = 0; resetInput();
+  showScreen(null); Sfx.click();
+  lastTs = 0;
+}
+
+function goTitle(){
+  mode = 'demo'; sim = null; prePause = null; hideShip = false;
+  parts = []; rings = []; floats = []; flash = 0; shake = 0;
+  resetInput();
+  newDemo();
+  refreshView();
+  showScreen('title'); showHud(false);
+  updateBestTitle();
+}
+
+function ratingFor(sc){ return sc >= 2200 ? 'S' : sc >= 1700 ? 'A' : sc >= 1200 ? 'B' : 'C'; }
+const WIN_FLAVOR = { S: '人船合一', A: '稳如老司机', B: '半拍上手', C: '惊险过关' };
+const LOSE_FLAVOR = { S: '差一点就同步', A: '节奏不错', B: '再多预判一步', C: '先带它走两步' };
+
+function showResult(){
+  const sc = sim.score, won = sim.status === 'won', sec = Math.floor(sim.t);
+  const rating = ratingFor(sc);
+  verdictEl.textContent = won ? '信号稳定 · 通关' : '信号丢失 · 止步 ' + sec + ' 秒';
+  verdictEl.className = 'verdict ' + (won ? 'win' : 'lose');
+  ratingEl.textContent = rating; ratingEl.setAttribute('data-r', rating);
+  finalScoreEl.textContent = sc;
+  breakdownEl.textContent = '存活 ' + sec + ' 秒 +' + (sec * 10) + ' · 星屑 ' + sim.starCount + ' 颗 +' + sim.starPoints;
+  flavorEl.textContent = (won ? WIN_FLAVOR : LOSE_FLAVOR)[rating];
+  const best = loadBest();
+  const isNew = sc > best && sc > 0;
+  if (isNew) saveBest(sc);
+  bestResultEl.textContent = isNew ? sc : best;
+  newRecordEl.classList.toggle('hidden', !isNew);
+  sharebox.classList.add('hidden');
+  mode = 'result';
+  showScreen('result'); showHud(true);
+}
+
+let toastTimer = 0;
+function toast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1600);
+}
+
+function toggleMute(){
+  const m = Sfx.toggle();
+  btnMute.textContent = m ? '静' : '音';
+  btnMute.classList.toggle('off', m);
+  toast(m ? '已静音' : '声音已开');
+}
+
+function fallbackCopy(txt){
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = txt; ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.top = '0';
+    document.body.appendChild(ta);
+    ta.focus(); ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch(e){}
+    ta.remove();
+    return ok;
+  } catch(e){ return false; }
+}
+
+function shareResult(){
+  if (!sim) return;
+  const sc = sim.score, sec = Math.floor(sim.t), rating = ratingFor(sc);
+  const url = /^https?:/.test(location.href) ? location.href.split('?')[0] : '';
+  const txt = '我在《慢半拍》撑了 ' + sec + ' 秒，拿到 ' + rating + ' 级 ' + sc + ' 分！你的飞船也得慢半拍，来试试：' + url;
+  const done = ok => {
+    if (ok){ toast('已复制，去发给朋友吧'); }
+    else {
+      sharebox.classList.remove('hidden');
+      shareText.value = txt;
+      try { shareText.focus(); shareText.select(); } catch(e){}
+      toast('已填好文案，长按全选复制');
+    }
+  };
+  if (navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(txt).then(() => done(true)).catch(() => done(fallbackCopy(txt)));
+  } else {
+    done(fallbackCopy(txt));
+  }
+}
+
+function updateHud(){
+  if (mode === 'demo' || !sim) return;
+  const t = sim.t, remain = Math.max(0, sim.duration - t);
+  barFill.style.width = (Math.min(1, t / sim.duration) * 100).toFixed(1) + '%';
+  tLeft.textContent = remain.toFixed(1) + 's';
+  timebox.classList.toggle('hot', remain <= 10.001);
+  scoreTxt.textContent = sim.score;
+  comboTxt.textContent = '×' + sim.mult.toFixed(1);
+  comboTxt.style.opacity = sim.combo >= 2 ? '1' : '.45';
+  starTxt.textContent = '★ ' + sim.starCount;
+}
+
+/* ---------------- rendering ---------------- */
+function halo(x, y, r, rgb, a){
+  if (r <= 0) return;
+  const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + a + ')');
+  g.addColorStop(1, 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',0)');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+}
+
+function drawShip(s){
+  const sh = s.ship;
+  halo(sh.x, sh.y, 44, [60, 226, 255], 0.36);
+  ctx.save();
+  ctx.translate(sh.x, sh.y);
+  ctx.rotate(sh.angle);
+  ctx.beginPath();
+  ctx.moveTo(19, 0); ctx.lineTo(-11, 11); ctx.lineTo(-5, 0); ctx.lineTo(-11, -11); ctx.closePath();
+  ctx.fillStyle = '#eafdff'; ctx.fill();
+  ctx.strokeStyle = '#35e4ff'; ctx.lineWidth = 2.6; ctx.lineJoin = 'round'; ctx.stroke();
+  ctx.restore();
+}
+
+function drawField(s){
+  const W = s.W, H = s.H, t = visT;
+  ctx.save();
+  ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
+
+  /* warnings first, then hazards */
+  for (const w of s.walls){
+    const cx = W / 2, cy = H / 2;
+    const dx = Math.cos(w.ang), dy = Math.sin(w.ang);
+    const L = 1600;
+    const x1 = cx - dx * L, y1 = cy - dy * L, x2 = cx + dx * L, y2 = cy + dy * L;
+    ctx.lineCap = 'butt';
+    if (w.phase === 'tele'){
+      const q = clamp(w.tt / WALL_TELE, 0, 1);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,64,130,' + (0.22 + 0.5 * q).toFixed(3) + ')';
+      ctx.lineWidth = 2 + 3 * q;
+      ctx.setLineDash([14, 10]);
+      ctx.lineDashOffset = -t * 70;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.restore();
+    } else if (w.phase === 'active'){
+      ctx.strokeStyle = 'rgba(255,60,120,0.14)'; ctx.lineWidth = 30;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,60,120,0.42)'; ctx.lineWidth = 14;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.strokeStyle = '#ff7aa8'; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,242,248,0.95)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    } else {
+      const a = clamp(1 - w.tt / WALL_FADE, 0, 1);
+      ctx.strokeStyle = 'rgba(255,100,150,' + (0.55 * a).toFixed(3) + ')';
+      ctx.lineWidth = 1 + 6 * a;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    }
+  }
+
+  for (const o of s.orbs){
+    if (!o.active){
+      const q = clamp(o.age / ORB_TELE, 0, 1);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,70,120,' + (0.2 + 0.42 * q).toFixed(3) + ')';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([10, 8]);
+      ctx.lineDashOffset = -t * 90;
+      ctx.beginPath(); ctx.moveTo(o.x, o.y); ctx.lineTo(o.x + o.dx * 1600, o.y + o.dy * 1600); ctx.stroke();
+      ctx.restore();
+      halo(o.x, o.y, 26, [255, 70, 120], 0.45);
+      ctx.fillStyle = '#ff6b95';
+      ctx.beginPath(); ctx.arc(o.x, o.y, 2.5 + 6 * q, 0, TAU); ctx.fill();
+    } else {
+      halo(o.x, o.y, 26, [255, 70, 120], 0.6);
+      ctx.strokeStyle = 'rgba(255,110,155,0.55)'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(o.x, o.y); ctx.lineTo(o.x - o.dx * 24, o.y - o.dy * 24); ctx.stroke();
+      ctx.fillStyle = '#fff0f6';
+      ctx.beginPath(); ctx.arc(o.x, o.y, ORB_R - 1.5, 0, TAU); ctx.fill();
+      ctx.strokeStyle = '#ff3d81'; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.arc(o.x, o.y, ORB_R, 0, TAU); ctx.stroke();
+    }
+  }
+
+  for (const p of s.pylons){
+    if (p.t < PYLON_TELE){
+      const q = clamp(p.t / PYLON_TELE, 0, 1);
+      const r = 16 + (PYLON_DMG_R - 16) * q;
+      ctx.fillStyle = 'rgba(255,70,100,' + (0.05 + 0.13 * q).toFixed(3) + ')';
+      ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, TAU); ctx.fill();
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,96,124,' + (0.4 + 0.45 * q).toFixed(3) + ')';
+      ctx.lineWidth = 2.2; ctx.setLineDash([8, 7]); ctx.lineDashOffset = -t * 60;
+      ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, TAU); ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = '#ff6382';
+      ctx.beginPath(); ctx.arc(p.x, p.y, 4 + 3 * q, 0, TAU); ctx.fill();
+    } else if (p.t < PYLON_TELE + PYLON_ACT){
+      const q = (p.t - PYLON_TELE) / PYLON_ACT;
+      const fl = 0.72 + 0.28 * Math.sin(t * 95 + p.seed);
+      const rr = PYLON_DMG_R * (0.88 + 0.12 * Math.min(1, q * 3));
+      ctx.fillStyle = 'rgba(255,105,85,' + (0.26 * fl).toFixed(3) + ')';
+      ctx.beginPath(); ctx.arc(p.x, p.y, PYLON_DMG_R, 0, TAU); ctx.fill();
+      halo(p.x, p.y, PYLON_DMG_R + 22, [255, 120, 80], 0.4 * fl);
+      ctx.strokeStyle = 'rgba(255,228,190,' + (0.92 * fl).toFixed(3) + ')'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(p.x, p.y, rr, 0, TAU); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,96,120,' + (0.8 * fl).toFixed(3) + ')'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(p.x, p.y, PYLON_DMG_R - 9, 0, TAU); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,240,205,' + (0.85 * fl).toFixed(3) + ')'; ctx.lineWidth = 2; ctx.lineJoin = 'round';
+      const frame = Math.floor(t * 28);
+      for (let sp = 0; sp < 6; sp++){
+        const baseA = (p.seed * 0.001 + sp / 6) * TAU + q * 1.2;
+        ctx.beginPath();
+        for (let i = 0; i <= 5; i++){
+          const rr2 = (i / 5) * PYLON_DMG_R;
+          const jag = (i === 0 || i === 5) ? 0 : Math.sin(p.seed * 0.013 + sp * 3.7 + i * 5.3 + frame) * 8;
+          const aa = baseA + jag / Math.max(24, rr2);
+          const xx = p.x + Math.cos(aa) * rr2, yy = p.y + Math.sin(aa) * rr2;
+          if (i === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
+        }
+        ctx.stroke();
+      }
+    } else {
+      const q = clamp(1 - (p.t - PYLON_TELE - PYLON_ACT) / PYLON_FADE, 0, 1);
+      ctx.strokeStyle = 'rgba(255,150,120,' + (0.5 * q).toFixed(3) + ')'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(p.x, p.y, PYLON_DMG_R * (1.05 - 0.1 * q), 0, TAU); ctx.stroke();
+    }
+  }
+
+  if (s.stars){
+    const st = s.stars;
+    const pulse = 0.5 + 0.5 * Math.sin(t * 6);
+    halo(st.x, st.y, 34 + pulse * 7, [255, 209, 102], 0.4);
+    ctx.save();
+    ctx.translate(st.x, st.y); ctx.rotate(t * 1.3);
+    ctx.fillStyle = '#ffe08a';
+    ctx.beginPath(); ctx.moveTo(0, -11); ctx.lineTo(9, 0); ctx.lineTo(0, 11); ctx.lineTo(-9, 0); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,248,214,0.92)'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(255,226,150,0.6)'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(st.x, st.y, 17, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(st.life / st.max, 0, 1));
+    ctx.stroke();
+  }
+
+  const showLive = (mode === 'demo' || mode === 'playing' || mode === 'paused');
+  if (showLive){
+    const path = s.getFuturePath();
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.setLineDash([]);
+    ctx.strokeStyle = 'rgba(70,190,255,0.10)'; ctx.lineWidth = 7;
+    ctx.beginPath();
+    for (let i = 0; i < path.length; i++){
+      const p = path[i];
+      if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+    }
+    ctx.stroke();
+    ctx.setLineDash([7, 9]);
+    ctx.lineDashOffset = -t * 46;
+    ctx.strokeStyle = 'rgba(140,226,255,0.66)'; ctx.lineWidth = 2.2;
+    ctx.stroke();
+    ctx.setLineDash([]);
+    for (let i = 12; i < path.length - 1; i += 12){
+      const p = path[i];
+      ctx.fillStyle = 'rgba(150,220,255,0.4)';
+      ctx.beginPath(); ctx.arc(p.x, p.y, 2.2, 0, TAU); ctx.fill();
+    }
+    if (!hideShip) drawShip(s);
+
+    const L = s.leader, pu = (t * 1.1) % 1;
+    ctx.strokeStyle = 'rgba(190,215,255,' + (0.5 * (1 - pu)).toFixed(3) + ')';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(L.x, L.y, 9 + 13 * pu, 0, TAU); ctx.stroke();
+    ctx.strokeStyle = 'rgba(200,225,255,0.96)'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.arc(L.x, L.y, 10, 0, TAU); ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(L.x, L.y, 2.6, 0, TAU); ctx.fill();
+  } else if (s.status === 'won' && !hideShip){
+    drawShip(s);
+  }
+
+  for (const r of rings){
+    const a = clamp(r.life / r.max, 0, 1);
+    ctx.strokeStyle = 'rgba(' + r.color[0] + ',' + r.color[1] + ',' + r.color[2] + ',' + (0.85 * a).toFixed(3) + ')';
+    ctx.lineWidth = r.width * a + 0.5;
+    ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, TAU); ctx.stroke();
+  }
+  for (const p of parts){
+    ctx.globalAlpha = clamp(p.life / p.max, 0, 1);
+    ctx.fillStyle = 'rgb(' + p.color[0] + ',' + p.color[1] + ',' + p.color[2] + ')';
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, TAU); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  if (floats.length){
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '700 22px system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
+    for (const f of floats){
+      ctx.globalAlpha = clamp(f.life / f.max, 0, 1);
+      ctx.fillStyle = 'rgba(' + f.color + ',1)';
+      ctx.fillText(f.text, f.x, f.y);
+    }
+    ctx.globalAlpha = 1;
+  }
+  ctx.restore();
+}
+
+function render(){
+  const cur = (mode === 'demo') ? demoSim : sim;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 1;
+  if (bgCanvas) ctx.drawImage(bgCanvas, 0, 0);
+
+  const cw = canvas.width, ch = canvas.height;
+  ctx.fillStyle = '#cfe2ff';
+  for (let i = 0; i < bgStars.length; i++){
+    const st = bgStars[i];
+    const a = st.a * (0.45 + 0.55 * Math.sin(visT * st.tw + st.ph));
+    if (a <= 0.02) continue;
+    ctx.globalAlpha = a;
+    const y = ((st.y + visT * st.sp) % ch + ch) % ch;
+    ctx.fillRect(st.x, y, st.r, st.r);
+  }
+  ctx.globalAlpha = 1;
+  if (!cur) return;
+
+  const k = view.dpr * view.s;
+  const shx = shake > 0 ? (Math.random() * 2 - 1) * shake * 0.5 : 0;
+  const shy = shake > 0 ? (Math.random() * 2 - 1) * shake * 0.5 : 0;
+  ctx.setTransform(k, 0, 0, k, shx * k, (view.oy + shy) * k);
+  drawField(cur);
+
+  if (flash > 0){
+    ctx.fillStyle = 'rgba(255,235,248,' + (flash * 0.5).toFixed(3) + ')';
+    ctx.fillRect(-80, -80, cur.W + 160, cur.H + 160);
+  }
+}
+
+/* ---------------- main loop ---------------- */
+function frame(ts){
+  if (!lastTs) lastTs = ts;
+  let dt = (ts - lastTs) / 1000;
+  lastTs = ts;
+  if (dt > 0.1) dt = 0.1;
+  if (dt < 0) dt = 0;
+
+  if (mode !== 'paused') visT += dt;
+
+  if (mode === 'demo'){
+    acc += dt; let steps = 0;
+    while (acc >= TICK && steps < 6){
+      acc -= TICK; steps++;
+      demoSim.step(demoInput(demoSim, demoSim.t));
+      drainEvents(demoSim, true);
+    }
+    if (acc > 0.12) acc = 0;
+  } else if (mode === 'playing'){
+    acc += dt; let steps = 0;
+    while (acc >= TICK && steps < 6){
+      acc -= TICK; steps++;
+      sim.step(buildInput());
+      drainEvents(sim, false);
+      if (sim.status === 'lost'){
+        mode = 'dying'; dyingT = 0.55; hideShip = true;
+        break;
+      }
+      if (sim.status === 'won'){
+        showResult();
+        break;
+      }
+      if (sim.duration - sim.t <= 5){
+        const secLeft = Math.ceil(sim.duration - sim.t);
+        if (secLeft !== lastTickSec && secLeft > 0){ lastTickSec = secLeft; Sfx.tick(); }
+      }
+    }
+    if (acc > 0.12) acc = 0;
+  } else if (mode === 'dying'){
+    dyingT -= dt;
+    if (dyingT <= 0){
+      Sfx.lose();
+      showResult();
+    }
+  }
+
+  if (mode !== 'paused') updateFx(dt);
+
+  render();
+  updateHud();
+  requestAnimationFrame(frame);
+}
+
+/* ---------------- bindings & boot ---------------- */
+function bind(id, fn){
+  const el = $(id);
+  if (!el) return;
+  el.addEventListener('click', e => {
+    e.preventDefault(); e.stopPropagation();
+    fn();
+    try { el.blur(); } catch(err){}
+  });
+}
+bind('btnStart', startRun);
+bind('btnAgain', startRun);
+bind('btnShare', shareResult);
+bind('btnHome', goTitle);
+bind('btnResume', resumeRun);
+bind('btnRestart2', startRun);
+bind('btnHome2', goTitle);
+bind('btnPause', () => { if (mode === 'playing') pauseRun(); });
+bind('btnMute', toggleMute);
+
+screens.title.addEventListener('click', () => { if (mode === 'demo') startRun(); });
+shareText.addEventListener('click', () => { try { shareText.select(); } catch(e){} });
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && mode === 'playing') pauseRun();
+  if (!document.hidden) lastTs = 0;
+});
+window.addEventListener('resize', doLayout);
+window.addEventListener('orientationchange', () => setTimeout(doLayout, 120));
+
+btnMute.textContent = Sfx.muted ? '静' : '音';
+btnMute.classList.toggle('off', Sfx.muted);
+
+doLayout();
+goTitle();
+requestAnimationFrame(frame);
+})();
+// ===MAIN_END===
+</script>
+</body>
+</html>
