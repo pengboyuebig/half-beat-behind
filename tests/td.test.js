@@ -572,6 +572,12 @@ test('电脑端适配与移动端稳健性：桌面侧栏、键盘棋盘光标�
   assert.doesNotMatch(HTML, /#stage\{[^}]*touch-action:none/);
   assert.match(HTML, /#hud\{[^}]*safe-area-inset-left/);
   assert.match(HTML, /\.screen\{[^}]*safe-area-inset-left/);
+  // 紧凑菜单：标题让开顶部角标，底部战役/四宫格/星章/提示/版本号拉开间距
+  assert.match(HTML, /\.screen\.menu\{[^}]*padding-top:calc\(var\(--u\)\*16 \+ env\(safe-area-inset-top,0px\) \+ 2\.6em \+ 1\.05em\)\}/);
+  assert.match(HTML, /\.compact \.logo\{font-size:min\(3\.8em,15\.5vw\)\}/);
+  assert.match(HTML, /\.compact \.menu-grid\{width:100%;gap:\.72em;margin-top:1em\}/);
+  assert.match(HTML, /\.compact \.hint\{margin-top:\.7em\}/);
+  assert.match(HTML, /\.compact \.verline\{margin-top:\.55em\}/);
   // 键盘棋盘光标与操作
   assert.match(HTML, /let[^;\n]*keyCursor = null/);
   assert.match(HTML, /function defaultCursor\(/);

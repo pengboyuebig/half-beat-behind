@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060822">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="version" content="0.3.0">
+<meta name="version" content="0.3.1">
 <title>慢半拍 · 萝卜防线</title>
 <style>
 :root{
@@ -163,7 +163,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--c-cyan);outline
 }
 
 /* ---------- menu screen ---------- */
-.screen.menu{justify-content:space-between;background:linear-gradient(180deg,rgba(5,7,26,.88) 0%,rgba(5,7,26,.35) 36%,rgba(5,7,26,.42) 56%,rgba(5,7,26,.92) 100%)}
+.screen.menu{justify-content:space-between;background:linear-gradient(180deg,rgba(5,7,26,.9) 0%,rgba(5,7,26,.5) 34%,rgba(5,7,26,.52) 58%,rgba(5,7,26,.92) 100%);padding-top:calc(var(--u)*16 + env(safe-area-inset-top,0px) + 2.6em + 1.05em)}
 .t-top{padding-top:.35em}
 .t-mid{flex:1;width:100%}
 .t-bot{width:100%;display:flex;flex-direction:column;align-items:center}
@@ -308,6 +308,13 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--c-cyan);outline
 .compact .tip{font-size:.9em;bottom:calc(var(--u)*158 + env(safe-area-inset-bottom,0px))}
 .compact .waveline{margin-top:.3em}
 .compact .menu-corner{font-size:1em;padding:.6em 1em;min-height:2.6em}
+.compact .logo{font-size:min(3.8em,15.5vw)}
+.compact .tag{margin-top:.72em}
+.compact .menu-grid{width:100%;gap:.72em;margin-top:1em}
+.compact .btn.menu-btn{padding:.78em .6em .72em;gap:.18em}
+.compact .bestline{margin-top:1.05em}
+.compact .hint{margin-top:.7em}
+.compact .verline{margin-top:.55em}
 .compact .menu-btn small{font-size:.76em}
 .compact .hint{font-size:.96em;line-height:1.5}
 .compact .sc-best{font-size:.86em}
@@ -413,7 +420,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--c-cyan);outline
       </div>
       <div class="bestline">星章 <b id="medalInfo">★ 0 / 15</b> · 最佳 <b id="bestTitle">—</b></div>
       <div class="hint" id="menuHint">Enter 进入战役 · 选塔放格 · 塔打的是敌人下一拍的位置</div>
-      <div class="verline" id="verTag">v0.3.0</div>
+      <div class="verline" id="verTag">v0.3.1</div>
     </div>
   </div>
 
@@ -449,7 +456,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--c-cyan);outline
       <div class="set-item"><span class="set-ic">动</span><span class="set-main"><b>减弱动态</b><small>关闭震屏、闪光与界面动画</small></span><button class="toggle" id="setMotion" role="switch" aria-checked="false">关</button></div>
       <div class="set-item"><span class="set-ic">清</span><span class="set-main"><b>清除存档</b><small>关卡进度、星章、成就与全部最佳纪录</small></span><button class="btn danger" id="btnResetSave">清除</button></div>
     </div>
-    <div class="panel-foot">慢半拍 · 萝卜防线 <span id="setVer">v0.3.0</span> · 单文件离线可玩 · 无数据上传</div>
+    <div class="panel-foot">慢半拍 · 萝卜防线 <span id="setVer">v0.3.1</span> · 单文件离线可玩 · 无数据上传</div>
   </div>
 
   <!-- 玩法图鉴 -->
@@ -1190,7 +1197,7 @@ function stateHash(m){
 'use strict';
 const $ = id => document.getElementById(id);
 const stageEl = $('stage'), canvas = $('game'), ctx = canvas.getContext('2d');
-const VERSION = '0.3.0';
+const VERSION = '0.3.1';
 const SAVE_KEY = 'hbb_td_v1';
 const MUTE_KEY = 'hbb_td_mute';
 const BEAT_BASE = 0.46;
