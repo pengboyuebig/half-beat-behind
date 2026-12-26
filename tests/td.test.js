@@ -559,11 +559,6 @@ test('图鉴数据齐全：每座塔 / 每种敌人都有说明与数值，页�
 
 test('电脑端适配与移动端稳健性：桌面侧栏、键盘棋盘光标、指针反馈、滚动链与输入框字号', () => {
   assert.match(HTML, /id="menuHint"/);
-  assert.match(HTML, /id="deskTowers"/);
-  assert.match(HTML, /class="desk-side desk-left"/);
-  assert.match(HTML, /class="desk-side desk-right"/);
-  assert.match(HTML, /@media \(min-width:1100px\) and \(min-height:560px\) and \(min-aspect-ratio: 4\/3\) and \(hover:hover\) and \(pointer:fine\)/);
-  assert.match(HTML, /\.desk-side\{display:none\}/);
   // 移动端稳健性：禁止 iOS 自动放大文字、允许滚动容器手势、控件自身禁滚动、左右安全区、输入框 ≥16px
   assert.match(HTML, /-webkit-text-size-adjust:100%;text-size-adjust:100%/);
   assert.match(HTML, /font-size:max\(16px,\.92em\)/);
@@ -584,13 +579,62 @@ test('电脑端适配与移动端稳健性：桌面侧栏、键盘棋盘光标�
   assert.match(HTML, /function moveCursor\(/);
   assert.match(HTML, /function cursorAct\(/);
   assert.match(HTML, /function syncCanvasCursor\(/);
-  assert.match(HTML, /function renderDeskTowers\(/);
   assert.match(HTML, /c === 'ArrowUp'/);
   assert.match(HTML, /c === 'KeyU'/);
   assert.match(HTML, /c === 'KeyX' \|\| c === 'Delete'/);
   assert.match(HTML, /已取消选塔/);
   const scripts = [...HTML.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x => x[1]);
   scripts.forEach((s, i) => assert.doesNotThrow(() => new Function(s), 'script ' + i + ' 语法错误'));
+});
+
+test('桌面宽屏布局：舞台铺满窗口、棋盘随可用高度放大、HUD 拆成左右栏、菜单与面板两栏化', () => {
+  // 宽屏判定：≥900×520、宽高比 ≥1.15、精细指针（hover + fine），触屏平板不进宽屏
+  assert.match(HTML, /function isWideLayout\(vw, vh\)\{/);
+  assert.match(HTML, /vw < 900 \|\| vh < 520 \|\| vw \/ vh < 1\.15/);
+  assert.match(HTML, /\(hover:hover\)'\)\.matches && window\.matchMedia\('\(pointer:fine\)'\)\.matches/);
+  assert.match(HTML, /stageEl\.classList\.toggle\('wide', wide\)/);
+  assert.match(HTML, /stageEl\.classList\.toggle\('compact', !wide && sw >= 300 && sw < 480\)/);
+  // 几何：宽屏舞台 = 窗口，缩放由逻辑高度 740 决定，棋盘水平居中
+  assert.match(HTML, /const WIDE_H = 740, WIDE_BOARD_Y = 74;/);
+  assert.match(HTML, /sw = vw; sh = vh;\s*\n\s*curH = WIDE_H;\s*\n\s*u = sh \/ curH;\s*\n\s*boardX = Math\.max\(10, \(sw \/ u - BOARD_W\) \/ 2\);/);
+  assert.match(HTML, /view\.w = sw \/ u;/);
+  assert.match(HTML, /let curH = \d+, boardY = \d+, boardX = BOARD_X;/);
+  assert.match(HTML, /let view = \{ s: 1, oy: 0, sw: 540, sh: 960, dpr: 1, w: 540 \};/);
+  // 绘制 / 命中统一走可变 boardX 与 view.w（不再写死 540 / BOARD_X）
+  assert.match(HTML, /function gx\(x\)\{ return boardX \+ x \* TILE; \}/);
+  assert.match(HTML, /function gy\(y\)\{ return boardY \+ y \* TILE; \}/);
+  assert.match(HTML, /const c = Math\.floor\(\(x - boardX\) \/ TILE\), r = Math\.floor\(\(y - boardY\) \/ TILE\);/);
+  assert.match(HTML, /rrect\(ctx, boardX - 5, boardY - 5, BOARD_W \+ 10, BOARD_H \+ 10, 18\);/);
+  assert.match(HTML, /const W = view\.w, H = fh;/);
+  assert.match(HTML, /ctx\.fillRect\(-80, -80, view\.w \+ 160, curH \+ 160\);/);
+  assert.equal((HTML.match(/BOARD_X/g) || []).length, 3, 'BOARD_X 只保留引擎常量、初始值与窄屏回退');
+  // HUD 分栏：默认 display:contents 保持移动端/窄屏结构不变，宽屏下左栏波次+提示+键鼠说明、右栏四塔+出击+塔信息
+  assert.match(HTML, /<div class="side-col side-col-left">\s*\n\s*<div class="waveline" id="waveLine"><\/div>\s*\n\s*<div class="tip hidden" id="tip"><\/div>/);
+  assert.match(HTML, /<div class="side-col side-col-right">\s*\n\s*<div class="towerbar" id="towerBar"><\/div>\s*\n\s*<div class="tinfo hidden" id="towerInfo">/);
+  assert.match(HTML, /class="side-ops"/);
+  assert.match(HTML, /\.side-col\{display:contents\}/);
+  assert.match(HTML, /#stage\.wide \.side-col\{[^}]*position:absolute[^}]*flex-direction:column/);
+  assert.match(HTML, /#stage\.wide \.side-col-left\{right:calc\(50% \+ var\(--u\)\*276\)\}/);
+  assert.match(HTML, /#stage\.wide \.side-col-right\{left:calc\(50% \+ var\(--u\)\*276\)\}/);
+  assert.match(HTML, /#stage\.wide \.towerbar\{[^}]*flex-direction:column/);
+  assert.match(HTML, /#stage\.wide \.tbtn\{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"ti tn tc" "td td td"/);
+  assert.match(HTML, /#stage\.wide \.tbtn \.td\{display:block;/);
+  assert.match(HTML, /#stage\.wide \.tinfo\{[^}]*margin-top:auto/);
+  assert.match(HTML, /#stage\.wide \.tip\{position:static;/);
+  assert.match(HTML, /stageEl\.style\.setProperty\('--gx', boardX\.toFixed\(1\)\)/);
+  // 塔栏按钮带说明文字（宽屏右栏直接当四塔速查用）
+  assert.match(HTML, /<small class="td">' \+ d\.desc \+ '<\/small>/);
+  assert.match(HTML, /\.tbtn \.td\{display:none\}/);
+  // 菜单 / 选关 / 成就 / 图鉴 / 设置 / 结算在宽屏下的两栏化规则
+  assert.match(HTML, /#stage\.wide \.screen\.menu\{flex-direction:row;justify-content:center;align-items:center;/);
+  assert.match(HTML, /#stage\.wide \.screen\.menu \.t-mid\{display:none\}/);
+  assert.match(HTML, /#stage\.wide \.stage-list,#stage\.wide \.ach-list\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(HTML, /#stage\.wide \.panel-screen > :not\(\.aurora\)\{width:min\(100%,58em\)\}/);
+  assert.match(HTML, /#stage\.wide \.result-card\{width:min\(100%,28em\)\}/);
+  // 宽屏文案与旧装饰侧栏清理
+  assert.match(HTML, /stageEl\.classList\.contains\('wide'\) \? '右侧'/);
+  assert.match(HTML, /'右侧塔栏' : '下方'/);
+  assert.doesNotMatch(HTML, /desk-side|deskTowers|renderDeskTowers/);
 });
 
 test('回归：贪心机器人能通关全部战役、硬核与每日三张图（数值平衡基线）', () => {
