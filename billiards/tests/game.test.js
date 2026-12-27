@@ -72,7 +72,7 @@ test('index.html 结构与版本号一致', () => {
   assert.equal(SCRIPTS.length, 2);
   SCRIPTS.forEach((s, i) => assert.doesNotThrow(() => new Function(s), 'script ' + i + ' 语法错误'));
   assert.ok(/<title>[^<]*一杆清台[^<]*<\/title>/.test(HTML), '标题含游戏名');
-  assert.equal((HTML.match(/<meta name="version" content="(\d+\.\d+\.\d+)">/)[1]), '0.2.1');
+  assert.equal((HTML.match(/<meta name="version" content="(\d+\.\d+\.\d+)">/)[1]), '0.2.2');
   const ver = MAIN_SRC.match(/const VERSION = '([\d.]+)'/)[1];
   assert.equal(HTML.match(/<meta name="version" content="([\d.]+)">/)[1], ver, 'meta 版本与主脚本一致');
   const readme = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8');
@@ -103,6 +103,7 @@ test('自由模式已接线：菜单入口、摆球按钮、E 键与自动开局
   assert.match(MAIN_SRC, /function pauseRun\(\)\{[\s\S]{0,260}aim\.mode === 'edit'[\s\S]{0,120}b\.x = aim\.ox/, '暂停时还原拖动中的球');
   assert.match(MAIN_SRC, /G\.kind === 'free' && code === 'KeyE'/, 'E 键切换摆球');
   assert.match(MAIN_SRC, /if \(G\.edit\)\{\n\s*G\.balls = freeCompact\(G\.balls\);/, '进入摆球先清掉落袋球释放编号');
+  assert.match(MAIN_SRC, /function finishEditDrag\(\)\{[\s\S]{0,140}if \(b\.x === aim\.ox && b\.y === aim\.oy\) return;/, '摆球点一下不拖动应直接返回，不校验误报');
   assert.match(MAIN_SRC, /a === 'free'\) startFree\(\)/, 'autoStart 支持 free');
   assert.ok(MAIN_SRC.includes('/^[1-5]-[1-5]$/'), '自动开局覆盖 5 章关号');
   assert.ok(MAIN_SRC.includes("'一二三四五'[ch.id - 1]"), '选关页章节序号覆盖第五章');
