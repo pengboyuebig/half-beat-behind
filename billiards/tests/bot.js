@@ -11,7 +11,7 @@ const EXPORTS = [
   'stateHash', 'aimPreview', 'isValidCuePos', 'findFreeSpot', 'segDist2', 'pathBlocked', 'legalTargets', 'evalOutcome',
   'potGeom', 'bestPotGeom', 'planShot', 'botClear', 'starsFor', 'hashStr', 'mulberry32', 'validObjPos', 'randomLayout', 'dailyConfig',
   'RACK_IDS', 'eightRack', 'eightNewGame', 'eightTargets', 'resolveEight', 'eightAiPlace', 'eightBotShot',
-  'FREE_IDS', 'freeNextId', 'freeCanPlace', 'freeAddBall', 'freeMoveBall', 'freeRemoveBall'
+  'FREE_IDS', 'freeNextId', 'freeCanPlace', 'freeAddBall', 'freeMoveBall', 'freeRemoveBall', 'freeCompact'
 ];
 
 function loadEngine(file){

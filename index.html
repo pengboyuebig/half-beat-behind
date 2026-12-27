@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060822">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="version" content="0.4.0">
+<meta name="version" content="0.4.1">
 <title>慢半拍 · 萝卜防线</title>
 <style>
 :root{
@@ -146,6 +146,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--c-cyan);outline
 .bestline b{color:var(--c-gold);font-weight:800}
 .hint{margin-top:.55em;font-size:.88em;color:var(--dim);letter-spacing:.04em}
 .verline{margin-top:.3em;font-size:.8em;color:#5f6d98;letter-spacing:.12em;font-variant-numeric:tabular-nums}
+.xlink{margin-top:.55em;align-self:center;display:inline-block;position:relative;font-size:.9em;color:#8fd3ff;letter-spacing:.06em;text-decoration:none;
+  border-bottom:1px dashed rgba(143,211,255,.45);padding-bottom:.12em;pointer-events:auto}
+.xlink::after{content:'';position:absolute;left:-.5em;right:-.5em;top:-.55em;bottom:-.55em}
+.xlink:active{opacity:.72}
 
 @media (hover:hover){
   .btn:hover{border-color:rgba(160,200,255,.55);background:rgba(130,165,255,.17)}
@@ -157,6 +161,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--c-cyan);outline
   .menu-btn.m-ach:hover{border-color:rgba(200,160,255,.6)}
   .stage-card:not(.locked):hover{transform:translateY(-2px);background:rgba(120,160,255,.15);border-color:var(--acc,rgba(140,175,255,.4))}
   .menu-corner:hover{background:rgba(30,40,86,.7);border-color:rgba(160,200,255,.5)}
+  .xlink:hover{color:#c7ebff;border-bottom-color:rgba(199,235,255,.8)}
   .hb:hover{border-color:rgba(170,205,255,.6);background:rgba(20,28,66,.85)}
   .tbtn:hover{border-color:rgba(160,200,255,.55)}
   .toggle:hover{filter:brightness(1.08)}
@@ -398,6 +403,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--c-cyan);outline
 #stage.wide .panel-foot{font-size:.92em}
 #stage.wide .panel-sub{font-size:1em}
 #stage.wide .verline{font-size:.86em}
+#stage.wide .xlink{align-self:flex-start}
 
 /* reduced motion toggle (class on #stage) */
 #stage.reduce-motion *, #stage.reduce-motion *::before, #stage.reduce-motion *::after{animation:none!important;transition:none!important}
@@ -467,7 +473,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--c-cyan);outline
       </div>
       <div class="bestline">星章 <b id="medalInfo">★ 0 / 15</b> · 最佳 <b id="bestTitle">—</b></div>
       <div class="hint" id="menuHint">Enter 进入战役 · 选塔放格 · 塔打的是敌人下一拍的位置</div>
-      <div class="verline" id="verTag">v0.4.0</div>
+      <a class="xlink" id="linkCue" href="billiards/index.html">新作 · 一杆清台（台球）→</a>
+      <div class="verline" id="verTag">v0.4.1</div>
     </div>
   </div>
 
@@ -503,7 +510,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--c-cyan);outline
       <div class="set-item"><span class="set-ic">动</span><span class="set-main"><b>减弱动态</b><small>关闭震屏、闪光与界面动画</small></span><button class="toggle" id="setMotion" role="switch" aria-checked="false">关</button></div>
       <div class="set-item"><span class="set-ic">清</span><span class="set-main"><b>清除存档</b><small>关卡进度、星章、成就与全部最佳纪录</small></span><button class="btn danger" id="btnResetSave">清除</button></div>
     </div>
-    <div class="panel-foot">慢半拍 · 萝卜防线 <span id="setVer">v0.4.0</span> · 单文件离线可玩 · 无数据上传</div>
+    <div class="panel-foot">慢半拍 · 萝卜防线 <span id="setVer">v0.4.1</span> · 单文件离线可玩 · 无数据上传</div>
   </div>
 
   <!-- 玩法图鉴 -->
@@ -1209,7 +1216,7 @@ function stateHash(m){
 'use strict';
 const $ = id => document.getElementById(id);
 const stageEl = $('stage'), canvas = $('game'), ctx = canvas.getContext('2d');
-const VERSION = '0.4.0';
+const VERSION = '0.4.1';
 const SAVE_KEY = 'hbb_td_v1';
 const MUTE_KEY = 'hbb_td_mute';
 const BEAT_BASE = 0.46;

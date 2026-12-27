@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#06120d">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="version" content="0.2.0">
+<meta name="version" content="0.2.1">
 <title>一杆清台 · 台球</title>
 <style>
 :root{
@@ -385,7 +385,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--c-mint);outline
       </div>
       <div class="bestline">星章 <b id="medalInfo">★ 0 / 60</b> · 今日最佳 <b id="dailyBest">—</b></div>
       <div class="hint" id="menuHint">按住台面向后拉杆，松手击球 · 电脑端可用方向键微调</div>
-      <div class="verline" id="verTag">v0.2.0</div>
+      <div class="verline" id="verTag">v0.2.1</div>
     </div>
   </div>
 
@@ -422,7 +422,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--c-mint);outline
       <div class="set-item"><span class="set-ic">动</span><span class="set-main"><b>减弱动态</b><small>关闭震屏、浮字与界面动画</small></span><button class="toggle" id="setMotion" role="switch" aria-checked="false">关</button></div>
       <div class="set-item"><span class="set-ic">清</span><span class="set-main"><b>清除存档</b><small>关卡星章、最佳杆数、八球战绩、成就与今日纪录</small></span><button class="btn danger" id="btnResetSave">清除</button></div>
     </div>
-    <div class="panel-foot">一杆清台 <span id="setVer">v0.2.0</span> · 单文件离线可玩 · 无数据上传</div>
+    <div class="panel-foot">一杆清台 <span id="setVer">v0.2.1</span> · 单文件离线可玩 · 无数据上传</div>
   </div>
 
   <!-- 玩法说明 -->
@@ -971,6 +971,9 @@ function freeRemoveBall(bs, id){
   bs.splice(i, 1);
   return true;
 }
+function freeCompact(bs){
+  return bs.filter(b => b.id === 0 || !b.potted);
+}
 
 const DAILY_CACHE = {};
 function dailyConfig(dateStr){
@@ -1172,7 +1175,7 @@ function eightBotShot(st, rnd){
 (function(){
 'use strict';
 
-const VERSION = '0.2.0';
+const VERSION = '0.2.1';
 const SAVE_KEY = 'cue_v1', MUTE_KEY = 'cue_mute';
 const FRAME_PAD = 12, FRAME_W = 224, FRAME_H = 124;
 const PULL_RANGE = 36, PULL_DEAD = R * 2.2, MIN_POWER = 0.06;
@@ -2072,6 +2075,7 @@ function toggleEdit(){
   G.edit = !G.edit;
   aim.dragging = false; aim.ballId = null;
   if (G.edit){
+    G.balls = freeCompact(G.balls);
     G.ballInHand = false; G.headOnly = false; G.ghost = null;
     const cue = G.balls.find(b => b.id === 0);
     if (cue){ cue.potted = false; cue.vx = 0; cue.vy = 0; }

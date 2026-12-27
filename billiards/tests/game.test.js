@@ -72,7 +72,7 @@ test('index.html 结构与版本号一致', () => {
   assert.equal(SCRIPTS.length, 2);
   SCRIPTS.forEach((s, i) => assert.doesNotThrow(() => new Function(s), 'script ' + i + ' 语法错误'));
   assert.ok(/<title>[^<]*一杆清台[^<]*<\/title>/.test(HTML), '标题含游戏名');
-  assert.equal((HTML.match(/<meta name="version" content="(\d+\.\d+\.\d+)">/)[1]), '0.2.0');
+  assert.equal((HTML.match(/<meta name="version" content="(\d+\.\d+\.\d+)">/)[1]), '0.2.1');
   const ver = MAIN_SRC.match(/const VERSION = '([\d.]+)'/)[1];
   assert.equal(HTML.match(/<meta name="version" content="([\d.]+)">/)[1], ver, 'meta 版本与主脚本一致');
   const readme = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8');
@@ -102,6 +102,7 @@ test('自由模式已接线：菜单入口、摆球按钮、E 键与自动开局
   assert.match(MAIN_SRC, /function launchShot[\s\S]{0,80}if \(!G \|\| G\.edit \|\|/, '编辑态禁止出杆');
   assert.match(MAIN_SRC, /function pauseRun\(\)\{[\s\S]{0,260}aim\.mode === 'edit'[\s\S]{0,120}b\.x = aim\.ox/, '暂停时还原拖动中的球');
   assert.match(MAIN_SRC, /G\.kind === 'free' && code === 'KeyE'/, 'E 键切换摆球');
+  assert.match(MAIN_SRC, /if \(G\.edit\)\{\n\s*G\.balls = freeCompact\(G\.balls\);/, '进入摆球先清掉落袋球释放编号');
   assert.match(MAIN_SRC, /a === 'free'\) startFree\(\)/, 'autoStart 支持 free');
   assert.ok(MAIN_SRC.includes('/^[1-5]-[1-5]$/'), '自动开局覆盖 5 章关号');
   assert.ok(MAIN_SRC.includes("'一二三四五'[ch.id - 1]"), '选关页章节序号覆盖第五章');
@@ -361,6 +362,19 @@ test('freeRemoveBall 只移除目标球，移除后编号可复用', () => {
   const add = E.freeAddBall(t, 100, 50);
   assert.equal(add.ok, true, 'add ok');
   assert.equal(add.id, 1);
+});
+
+test('freeCompact 落袋球清出台面并释放编号', () => {
+  const t = freeTable([{ id: 0, x: 40, y: 50 }, { id: 1, x: 100, y: 50 }, { id: 2, x: 140, y: 50 }]);
+  t.find(b => b.id === 1).potted = true;
+  const c = E.freeCompact(t);
+  assert.deepEqual(c.map(b => b.id), [0, 2], '只留下白球与未落袋球');
+  assert.equal(c.length, 2);
+  const add = E.freeAddBall(c, 100, 50);
+  assert.equal(add.ok, true, '释放的 1 号可重新摆回');
+  assert.equal(add.id, 1);
+  t.find(b => b.id === 0).potted = true;
+  assert.deepEqual(E.freeCompact(t).map(b => b.id), [0, 2], '白球即使落袋也保留');
 });
 
 test('自由模式的台面总能被机器人清完（摆球结果可解）', () => {

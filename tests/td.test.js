@@ -657,3 +657,11 @@ test('回归：贪心机器人能通关全部战役、硬核与每日三张图�
     assert.ok(r.wavesCleared <= 60, '无尽 seed ' + seed + ' 过于简单：' + JSON.stringify(r));
   }
 });
+
+test('主菜单入口：链接到台球新作《一杆清台》', () => {
+  assert.match(HTML, /<a class="xlink" id="linkCue" href="billiards\/index\.html">[^<]*一杆清台[^<]*<\/a>/);
+  assert.match(HTML, /\.xlink\{[^}]*pointer-events:auto/);
+  assert.match(HTML, /#stage\.wide \.xlink\{align-self:flex-start\}/);
+  const html = fs.readFileSync(path.join(__dirname, '..', 'billiards', 'index.html'), 'utf8');
+  assert.match(html, /<title>[^<]*一杆清台[^<]*<\/title>/, '链接目标应为台球游戏');
+});
