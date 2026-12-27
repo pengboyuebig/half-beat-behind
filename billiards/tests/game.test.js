@@ -72,11 +72,31 @@ test('index.html 结构与版本号一致', () => {
   assert.equal(SCRIPTS.length, 2);
   SCRIPTS.forEach((s, i) => assert.doesNotThrow(() => new Function(s), 'script ' + i + ' 语法错误'));
   assert.ok(/<title>[^<]*一杆清台[^<]*<\/title>/.test(HTML), '标题含游戏名');
-  assert.equal((HTML.match(/<meta name="version" content="(\d+\.\d+\.\d+)">/)[1]), '0.2.2');
+  assert.equal((HTML.match(/<meta name="version" content="(\d+\.\d+\.\d+)">/)[1]), '0.4.0');
   const ver = MAIN_SRC.match(/const VERSION = '([\d.]+)'/)[1];
   assert.equal(HTML.match(/<meta name="version" content="([\d.]+)">/)[1], ver, 'meta 版本与主脚本一致');
   const readme = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8');
   assert.ok(readme.includes('v' + ver), 'README 提到当前版本 v' + ver);
+});
+
+test('鼠标输入模型：悬停只瞄准、按下锁角、向后拖蓄力、Esc 取消', () => {
+  assert.match(MAIN_SRC, /if \(e\.pointerType === 'mouse' && e\.button !== 0\) return;/, '鼠标只响应左键');
+  assert.match(MAIN_SRC, /aim\.mouse = e\.pointerType === 'mouse';/, '按指针类型分流');
+  assert.match(MAIN_SRC, /if \(aim\.mouse\)\{\n\s*const p = toTable[\s\S]{0,200}G\.angle = Math\.atan2\(p\.y - cue\.y, p\.x - cue\.x\);/, '鼠标按下锁定光标瞄准角');
+  const mb = MAIN_SRC.match(/else if \(aim\.mouse\)\{([\s\S]*?)\n    \} else \{/);
+  assert.ok(mb, '鼠标蓄力分支存在');
+  assert.match(mb[1], /dirToDesign\(-Math\.cos\(G\.angle\), -Math\.sin\(G\.angle\)\)/, '沿瞄准反方向投影');
+  assert.ok(!/G\.angle\s*=/.test(mb[1]), '鼠标拖动不再改角度，只按投影蓄力');
+  assert.ok(mb[1].includes('PULL_DEAD) / PULL_RANGE'), '投影距离映射为力度');
+  assert.match(MAIN_SRC, /else \{\n      const ddx = \(e\.clientX - aim\.x0\) \/ view\.s, ddy = \(e\.clientY - aim\.y0\) \/ view\.s;\n      const len = Math\.hypot\(ddx, ddy\) \/ geo\.ts;\n      if \(len > PULL_DEAD\) G\.angle = dragToAngle\(ddx, ddy\);/, '触屏仍由拖拽方向决定角度');
+  assert.match(MAIN_SRC, /code === 'Escape' \|\| code === 'KeyP'\) && aim\.dragging && aim\.mode === 'pull'/, '蓄力中 Esc 取消');
+  assert.match(MAIN_SRC, /function pauseRun\(\)\{[\s\S]{0,140}aim\.mode === 'pull'\)\{ G\.power = 0; syncPower\(\); setTip\(aimTipText\(\)\); \}/, '暂停时清掉蓄力并恢复提示');
+  assert.ok(!/function resumeRun\(\)\{[\s\S]{0,220}setTip\(/.test(MAIN_SRC), '继续时不覆盖八球/自由球等已有提示');
+  assert.match(MAIN_SRC, /if \(G && aim\.mode === 'pull'\)\{ G\.power = 0; syncPower\(\); if \(G\.phase === 'aim' && !G\.edit\) setTip\(aimTipText\(\)\); \}/, 'pointercancel 打断蓄力时恢复提示');
+  assert.match(MAIN_SRC, /G\.phase !== 'aim'\)\{ if \(G\.phase === 'moving'\) toast\('等球停下再撤销'/, '悔杆只在滚动中提示等待，结算态不误报');
+  assert.ok(MAIN_SRC.includes("canvas.addEventListener('contextmenu', e => e.preventDefault())"), '画布禁用右键菜单');
+  assert.match(MAIN_SRC, /el\.addEventListener\('click', \(\) => \{ Sfx\.ensure\(\); Sfx\.click\(\); fn\(\); try \{ el\.blur\(\); \}/, '按钮点击后失焦');
+  assert.match(MAIN_SRC, /function aimTipText\(\)\{[\s\S]{0,320}G\.ballInHand\) return '白球落袋/, '提示文案统一收口');
 });
 
 test('引擎块 / 主脚本块标记各一次且顺序正确', () => {
@@ -102,8 +122,19 @@ test('自由模式已接线：菜单入口、摆球按钮、E 键与自动开局
   assert.match(MAIN_SRC, /function launchShot[\s\S]{0,80}if \(!G \|\| G\.edit \|\|/, '编辑态禁止出杆');
   assert.match(MAIN_SRC, /function pauseRun\(\)\{[\s\S]{0,260}aim\.mode === 'edit'[\s\S]{0,120}b\.x = aim\.ox/, '暂停时还原拖动中的球');
   assert.match(MAIN_SRC, /G\.kind === 'free' && code === 'KeyE'/, 'E 键切换摆球');
-  assert.match(MAIN_SRC, /if \(G\.edit\)\{\n\s*G\.balls = freeCompact\(G\.balls\);/, '进入摆球先清掉落袋球释放编号');
+  assert.match(MAIN_SRC, /if \(G\.edit\)\{\n\s*(?:G\.undo = null;\n\s*)?G\.balls = freeCompact\(G\.balls\);/, '进入摆球先清掉落袋球释放编号');
   assert.match(MAIN_SRC, /function finishEditDrag\(\)\{[\s\S]{0,140}if \(b\.x === aim\.ox && b\.y === aim\.oy\) return;/, '摆球点一下不拖动应直接返回，不校验误报');
+  assert.ok(/id="btnUndo"[^>]*aria-label="撤销上一杆"/.test(HTML), 'HUD 应有悔杆按钮');
+  assert.ok(MAIN_SRC.includes("on('btnUndo', undoShot)"), 'btnUndo 绑定 undoShot');
+  assert.match(MAIN_SRC, /G\.kind === 'free' && \(code === 'KeyZ' \|\| code === 'KeyU'\)/, 'Z/U 键撤销上一杆');
+  assert.match(MAIN_SRC, /if \(G\.kind === 'free'\) G\.undo = \{ balls: cloneBalls\(G\.balls\)/, '出杆前记录悔杆快照');
+  assert.match(MAIN_SRC, /function undoShot\(\)\{[\s\S]{0,600}G\.balls = cloneBalls\(u\.balls\)/, '悔杆恢复出杆前的球位');
+  assert.match(MAIN_SRC, /if \(cue\)\{\n\s*cue\.potted = false;[\s\S]{0,160}isValidCuePos\(G\.balls, cue\.x, cue\.y\)[\s\S]{0,120}findFreeSpot/, '摆球恢复白球时校验位置，袋口白球移到空位');
+  assert.match(MAIN_SRC, /G\.base = cloneBalls\(G\.balls\)/, '记录本桌摆法快照');
+  assert.match(MAIN_SRC, /else if \(k === 'free'\) restartFree\(\)/, '自由模式重开回到本桌');
+  assert.match(MAIN_SRC, /btnAgain\.textContent = '重打本桌'/, '结算页可重打本桌');
+  assert.match(MAIN_SRC, /btnRetry\.textContent = '换一桌随机'/, '结算页可换一桌');
+  assert.match(MAIN_SRC, /if \(!plan\)\{ toast\(/, '无球可提示时给出反馈');
   assert.match(MAIN_SRC, /a === 'free'\) startFree\(\)/, 'autoStart 支持 free');
   assert.ok(MAIN_SRC.includes('/^[1-5]-[1-5]$/'), '自动开局覆盖 5 章关号');
   assert.ok(MAIN_SRC.includes("'一二三四五'[ch.id - 1]"), '选关页章节序号覆盖第五章');
@@ -237,6 +268,18 @@ test('开球线限制与 findFreeSpot 兜底', () => {
   const spot = E.findFreeSpot(packed, { head: true, x: 40, y: 50 });
   assert.ok(spot.x <= 50, '应在开球线内：x=' + spot.x);
   assert.equal(E.isValidCuePos(packed, spot.x, spot.y, { head: true }), true);
+});
+
+test('袋口白球：非法位置被拒、findFreeSpot 给出的合法位不会瞬间落袋', () => {
+  const pk = E.POCKETS[0];
+  const balls = bs([{ id: 0, x: pk.x + 0.6, y: pk.y + 0.6 }, { id: 3, x: 100, y: 50 }]);
+  assert.equal(E.isValidCuePos(balls, pk.x + 0.6, pk.y + 0.6), false, '白球停在袋口内不合法');
+  const bad = E.runShot(bs([{ id: 0, x: pk.x + 0.6, y: pk.y + 0.6 }, { id: 3, x: 100, y: 50 }]), 0.6, 0.8);
+  assert.ok(bad.events.potted.indexOf(0) >= 0, '袋口白球一出杆就落袋（正是要避免的场景）');
+  const spot = E.findFreeSpot(balls, { x: pk.x + 0.6, y: pk.y + 0.6 });
+  assert.equal(E.isValidCuePos(balls, spot.x, spot.y), true, '兜底位必须合法');
+  const good = E.runShot(bs([{ id: 0, x: spot.x, y: spot.y }, { id: 3, x: 100, y: 50 }]), 0.6, 0.8);
+  assert.equal(good.events.potted.indexOf(0), -1, '合法位白球不会瞬间落袋');
 });
 
 /* ---------- 5. 关卡数据与机器人 ---------- */

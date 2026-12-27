@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#06120d">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="version" content="0.2.2">
+<meta name="version" content="0.4.0">
 <title>一杆清台 · 台球</title>
 <style>
 :root{
@@ -350,6 +350,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--c-mint);outline
       <span class="hud-chip left" id="chipLeft">剩 2 球</span>
       <span class="hud-chip turn hidden" id="chipTurn">轮到你</span>
       <span class="hud-right">
+        <button class="hb hidden" id="btnUndo" aria-label="撤销上一杆">悔杆</button>
         <button class="hb hidden" id="btnEdit" aria-label="摆球">摆球</button>
         <button class="hb" id="btnHint" aria-label="提示">提示</button>
         <button class="hb" id="btnRestart" aria-label="重新开始">重开</button>
@@ -384,8 +385,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--c-mint);outline
         <button class="btn menu-btn m-ach" id="btnAch"><i class="mi">★</i><span class="mb-t">成就</span><small id="achInfo">0 已达成</small></button>
       </div>
       <div class="bestline">星章 <b id="medalInfo">★ 0 / 60</b> · 今日最佳 <b id="dailyBest">—</b></div>
-      <div class="hint" id="menuHint">按住台面向后拉杆，松手击球 · 电脑端可用方向键微调</div>
-      <div class="verline" id="verTag">v0.2.2</div>
+      <div class="hint" id="menuHint">按住台面向后拖蓄力，松手击球 · 电脑端移动鼠标瞄准、方向键微调</div>
+      <div class="verline" id="verTag">v0.4.0</div>
     </div>
   </div>
 
@@ -422,7 +423,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--c-mint);outline
       <div class="set-item"><span class="set-ic">动</span><span class="set-main"><b>减弱动态</b><small>关闭震屏、浮字与界面动画</small></span><button class="toggle" id="setMotion" role="switch" aria-checked="false">关</button></div>
       <div class="set-item"><span class="set-ic">清</span><span class="set-main"><b>清除存档</b><small>关卡星章、最佳杆数、八球战绩、成就与今日纪录</small></span><button class="btn danger" id="btnResetSave">清除</button></div>
     </div>
-    <div class="panel-foot">一杆清台 <span id="setVer">v0.2.2</span> · 单文件离线可玩 · 无数据上传</div>
+    <div class="panel-foot">一杆清台 <span id="setVer">v0.4.0</span> · 单文件离线可玩 · 无数据上传</div>
   </div>
 
   <!-- 玩法说明 -->
@@ -1175,7 +1176,7 @@ function eightBotShot(st, rnd){
 (function(){
 'use strict';
 
-const VERSION = '0.2.2';
+const VERSION = '0.4.0';
 const SAVE_KEY = 'cue_v1', MUTE_KEY = 'cue_mute';
 const FRAME_PAD = 12, FRAME_W = 224, FRAME_H = 124;
 const PULL_RANGE = 36, PULL_DEAD = R * 2.2, MIN_POWER = 0.06;
@@ -1318,7 +1319,7 @@ let G = null, mode = 'menu';
 let curH = 740, wideMode = false, lastTs = 0, visT = 0, shake = 0, toastTimer = 0, resetArm = 0, rotateDismissed = false, lastPw = -1;
 const view = { s: 1, oy: 0, sw: 0, sh: 0, dpr: 1, w: 0 };
 const geo = { ts: 1, rot: false, ox: 0, oy: 0, x0: 0, y0: 0 };
-const aim = { dragging: false, mode: 'pull', id: null, x0: 0, y0: 0, ballId: null, ox: 0, oy: 0, gx: 0, gy: 0 };
+const aim = { dragging: false, mode: 'pull', id: null, x0: 0, y0: 0, ballId: null, ox: 0, oy: 0, gx: 0, gy: 0, mouse: false };
 const fx = { sinks: [], sparks: [], rings: [], floats: [] };
 const resultActions = { again: null, retry: null, back: null };
 const aiRnd = Math.random;
@@ -1986,15 +1987,15 @@ function buildHelp(){
   const body = $('helpBody');
   if (!body) return;
   const cards = [
-    ['杆', '拉杆与瞄准', '按住台面向后拖动（触屏从白球处往后拉），拖得越远力度越大，松手击球。虚线是白球路线，白圈是白球撞上目标球时的位置。电脑端把鼠标移到目标上即可瞄准。'],
+    ['杆', '拉杆与瞄准', '电脑端：移动鼠标瞄准（角度跟随光标，移动不蓄力），按下左键锁定角度、按住向后拖动蓄力，松手击球。触屏：按住台面朝反方向拖，拖的方向决定角度、拖得越远力度越大，松手击球。虚线是白球路线，白圈是白球撞上目标球时的位置。'],
     ['助', '瞄准辅助', '金色箭头是目标球被撞后的去向，蓝色箭头是白球撞后的走向。<kbd>←</kbd> <kbd>→</kbd> 微调角度（按住 <kbd>Shift</kbd> 更细）。'],
     ['关', '闯关清台', '共 20 关 5 章。限杆内清空台面即可过关：标准杆内 ★★★，宽松线内 ★★，限杆内 ★。白球落袋会给一次自由球，点击或拖动台面重新摆放。'],
     ['八', '八球对战', '先打进一颗球定组（全色 1–7 或花色 9–15），清完本组再打 8 号球。提前打进 8 号、打 8 号时白球落袋或先碰到不该碰的球都会判负。'],
     ['日', '每日一杆', '每天一张新台面，标准杆就是机器人的清台杆数。不限杆，可反复挑战刷新今日最佳。'],
     ['练', '自由练习', '随机摆 6–9 颗球，不限杆、不计入存档，用来找手感。'],
-    ['自', '自由模式', '沙盒玩法：点「摆球」（或按 <kbd>E</kbd>）进入摆球模式，拖动任意球调整位置，点空白处加一颗球，把目标球拖出球台即移除，再点「完成」回到击球。不限杆、不计入存档。'],
+    ['自', '自由模式', '沙盒玩法：点「摆球」（或按 <kbd>E</kbd>）进入摆球模式，拖动任意球调整位置，点空白处加一颗球，把目标球拖出球台即移除，再点「完成」回到击球。打完一杆可点「悔杆」（或按 <kbd>Z</kbd>）退回上一杆前的台面；「重开」保留自己摆好的这一桌。不限杆、不计入存档。'],
     ['星', '评级与成就', '关卡三星共 60 枚星章；一杆打进两颗以上目标球、不用提示清台、八球三连胜等都会解锁成就。'],
-    ['键', '键盘快捷键', '<kbd>←</kbd> <kbd>→</kbd> 角度 · <kbd>↑</kbd> <kbd>↓</kbd> 力度 · <kbd>空格</kbd> 击球 · <kbd>H</kbd> 提示 · <kbd>E</kbd> 摆球（自由模式） · <kbd>R</kbd> 重开 · <kbd>M</kbd> 静音 · <kbd>Esc</kbd> 暂停']
+    ['键', '键盘快捷键', '<kbd>←</kbd> <kbd>→</kbd> 角度 · <kbd>↑</kbd> <kbd>↓</kbd> 力度 · <kbd>空格</kbd> 击球 · <kbd>H</kbd> 提示 · <kbd>E</kbd> 摆球（自由模式） · <kbd>Z</kbd> 悔杆（自由模式） · <kbd>R</kbd> 重开 · <kbd>M</kbd> 静音 · <kbd>Esc</kbd> 暂停']
   ];
   body.innerHTML = cards.map(c => '<div class="help-card"><span class="help-ic">' + c[0] + '</span><span class="help-main"><b>' + c[1] + '</b><small>' + c[2] + '</small></span></div>').join('');
 }
@@ -2023,7 +2024,8 @@ function beginRun(kind, cfg, balls, eightState){
     angle: 0, power: 0, ballInHand: false, headOnly: false, ghost: null,
     eight: eightState || null, eightPrev: null, aiPlan: null, aiTimer: 0,
     ev: newEvents(), evIdx: { hits: 0, cushions: 0, potted: 0 }, physAcc: 0, shotT: 0,
-    result: null, resultTimer: 0, hintTarget: null, tapHinted: false, edit: false
+    result: null, resultTimer: 0, hintTarget: null, tapHinted: false, edit: false,
+    undo: null, base: null
   };
   fx.sinks.length = 0; fx.sparks.length = 0; fx.rings.length = 0; fx.floats.length = 0;
   shake = 0; lastPw = -1;
@@ -2068,25 +2070,58 @@ function startFree(){
   }
   if (!lay) lay = { balls: [{ id: 0, x: 50, y: 50 }, { id: 1, x: 100, y: 50 }, { id: 2, x: 130, y: 35 }, { id: 3, x: 130, y: 65 }], n: 3 };
   beginRun('free', { id: 'free', par: 0, two: 0, limit: 0, nBalls: lay.n }, makeBalls(lay.balls));
+  G.base = cloneBalls(G.balls);
   setTip('自由模式 · 点「摆球」拖动 / 加球 / 移除 · 不限杆');
+}
+function restartFree(){
+  const base = G && G.base ? cloneBalls(G.base) : null;
+  if (!base || base.length < 2){ startFree(); return; }
+  const cfg = Object.assign({}, G.cfg, { nBalls: base.filter(b => b.id !== 0).length });
+  beginRun('free', cfg, makeBalls(base));
+  G.base = cloneBalls(base);
+  setTip('自由模式 · 已重开本桌 · 点「摆球」随时调整台面');
+}
+function undoShot(){
+  if (!G || G.kind !== 'free' || mode !== 'playing' || !G.undo) return;
+  if (G.phase !== 'aim'){ if (G.phase === 'moving') toast('等球停下再撤销', 'warn', 1200); return; }
+  const u = G.undo;
+  G.undo = null;
+  G.balls = cloneBalls(u.balls);
+  G.shots = u.shots; G.scratches = u.scratches; G.multiPots = u.multiPots; G.hintsUsed = u.hintsUsed;
+  G.ballInHand = false; G.headOnly = false; G.ghost = null; G.hintTarget = null;
+  G.phase = 'aim'; G.power = 0;
+  G.angle = defaultAim();
+  Sfx.place();
+  toast('已撤回上一杆 · 回到第 ' + G.shots + ' 杆后的台面', 'good', 1400);
+  syncPower();
+  updateHud();
 }
 function toggleEdit(){
   if (!G || G.kind !== 'free' || mode !== 'playing' || G.phase !== 'aim' || G.turn !== 'p1') return;
   G.edit = !G.edit;
   aim.dragging = false; aim.ballId = null;
   if (G.edit){
+    G.undo = null;
     G.balls = freeCompact(G.balls);
     G.ballInHand = false; G.headOnly = false; G.ghost = null;
     const cue = G.balls.find(b => b.id === 0);
-    if (cue){ cue.potted = false; cue.vx = 0; cue.vy = 0; }
+    if (cue){
+      cue.potted = false; cue.vx = 0; cue.vy = 0;
+      if (!isValidCuePos(G.balls, cue.x, cue.y)){
+        const sp = findFreeSpot(G.balls, { x: cue.x, y: cue.y });
+        cue.x = sp.x; cue.y = sp.y;
+        toast('白球落袋后不能在袋口开球 · 已移到空位', 'warn', 1600);
+      }
+    }
     G.power = 0;
     setTip('摆球模式 · 拖动任意球调整位置 · 点空白处加一颗 · 把球拖出球台可移除');
   } else {
     const cue = G.balls.find(b => b.id === 0);
     if (!cue) G.balls.unshift({ id: 0, x: 50, y: 50, vx: 0, vy: 0, potted: false });
+    if (leftCount() > 0) G.base = cloneBalls(G.balls);
     G.angle = defaultAim();
     G.power = 0;
-    setTip(leftCount() === 0 ? '台上没有目标球了 · 点「摆球」再加几颗' : '自由模式 · 按住台面向后拉杆，松手击球');
+    setTip(leftCount() === 0 ? '台上没有目标球了 · 点「摆球」再加几颗' : '自由模式 · 按住向后拖蓄力，松手击球');
   }
   Sfx.click();
   syncPower();
@@ -2109,12 +2144,13 @@ function restartSame(){
   if (k === 'level') startLevel(G.levelIdx);
   else if (k === 'daily') startDaily();
   else if (k === 'practice') startPractice();
-  else if (k === 'free') startFree();
+  else if (k === 'free') restartFree();
   else startEight();
 }
 function pauseRun(){
   if (mode !== 'playing') return;
-  if (G && aim.dragging && aim.mode === 'edit'){
+  if (G && aim.dragging && aim.mode === 'pull'){ G.power = 0; syncPower(); setTip(aimTipText()); }
+  else if (G && aim.dragging && aim.mode === 'edit'){
     const b = G.balls.find(x => x.id === aim.ballId);
     if (b){ b.x = aim.ox; b.y = aim.oy; }
     aim.ballId = null;
@@ -2133,6 +2169,15 @@ function resumeRun(){
 
 /* ---------------- HUD ---------------- */
 function leftCount(){ return G ? G.balls.filter(b => !b.potted && b.id !== 0).length : 0; }
+function aimTipText(){
+  if (!G) return '';
+  if (G.ballInHand) return '白球落袋 · 点击或拖动台面重新摆放白球';
+  if (G.kind === 'level') return '把 ' + leftCount() + ' 颗球打进袋 · 按住向后拖蓄力，松手击球';
+  if (G.kind === 'daily') return '每日一杆 · 不限杆 · 标准 ' + G.cfg.par + ' 杆';
+  if (G.kind === 'free') return leftCount() ? '自由模式 · 不限杆 · 点「摆球」随时调整台面' : '台上没有目标球了 · 点「摆球」再加几颗';
+  if (G.kind === 'eight') return '轮到你出杆 · 按住向后拖蓄力，松手击球';
+  return '自由练习 · 不限杆';
+}
 function groupLeft(e, who){
   const g = e.groups[who];
   if (!g) return e.balls.filter(b => !b.potted && b.id !== 0 && b.id !== 8).length;
@@ -2187,6 +2232,11 @@ function updateHud(){
     eb.textContent = G.edit ? '完成' : '摆球';
     eb.disabled = !(mode === 'playing' && G.phase === 'aim' && G.turn === 'p1');
   }
+  const ub = $('btnUndo');
+  if (ub){
+    ub.classList.toggle('hidden', k !== 'free' || !G.undo);
+    ub.disabled = !(mode === 'playing' && G.phase === 'aim');
+  }
   if (aimbarEl) aimbarEl.classList.toggle('off', !canAim);
 }
 function syncPower(){
@@ -2203,6 +2253,7 @@ function launchShot(angle, power){
   const cue = G.balls.find(b => b.id === 0);
   if (!cue || cue.potted) return;
   power = clamp(power, 0.02, 1);
+  if (G.kind === 'free') G.undo = { balls: cloneBalls(G.balls), shots: G.shots, scratches: G.scratches, multiPots: G.multiPots, hintsUsed: G.hintsUsed };
   if (G.kind === 'eight' && G.eight){
     G.eightPrev = Object.assign({}, G.eight, { groups: Object.assign({}, G.eight.groups), pots: Object.assign({}, G.eight.pots), balls: cloneBalls(G.balls) });
   }
@@ -2288,7 +2339,7 @@ function endShot(){
   G.angle = defaultAim();
   G.power = 0;
   G.hintTarget = null;
-  setTip(G.ballInHand ? '白球落袋 · 点击或拖动台面重新摆放白球' : (G.kind === 'level' ? '把 ' + leftCount() + ' 颗球打进袋 · 按住向后拉杆，松手击球' : (G.kind === 'daily' ? '每日一杆 · 不限杆 · 标准 ' + G.cfg.par + ' 杆' : (G.kind === 'free' ? '自由模式 · 不限杆 · 点「摆球」随时调整台面' : '自由练习 · 不限杆'))));
+  setTip(aimTipText());
   updateHud();
 }
 function endEightShot(){
@@ -2514,6 +2565,12 @@ function showResult(){
       btnRetry.classList.remove('hidden');
       resultActions.again = () => startLevel(nextIdx);
       resultActions.retry = () => startLevel(r.levelIdx);
+    } else if (r.kind === 'free'){
+      btnAgain.textContent = '重打本桌';
+      btnRetry.textContent = '换一桌随机';
+      btnRetry.classList.remove('hidden');
+      resultActions.again = restartFree;
+      resultActions.retry = startFree;
     } else {
       btnAgain.textContent = (r.kind === 'level' && !r.cleared) ? '再试一次' : '再来一局';
       btnRetry.classList.add('hidden');
@@ -2559,7 +2616,7 @@ function shareResult(){
 function doHint(){
   if (!G || mode !== 'playing' || G.phase !== 'aim' || G.turn !== 'p1' || G.ballInHand || G.edit) return;
   const plan = planShot({ balls: G.balls }, { group: G.kind === 'eight' ? G.eight.groups.p1 : null });
-  if (!plan) return;
+  if (!plan){ toast(leftCount() ? '这杆没有合适的进球线路 · 换个角度试试' : '台上没有目标球了 · 点「摆球」加几颗', 'warn', 1500); return; }
   G.angle = plan.angle;
   G.power = clamp(plan.power, 0.08, 1);
   G.hintsUsed++;
@@ -2595,7 +2652,7 @@ function tryPlaceGhost(){
   Sfx.place();
   G.angle = defaultAim();
   G.power = 0;
-  setTip(G.kind === 'eight' ? '轮到你出杆 · 按住向后拉杆，松手击球' : (G.kind === 'level' ? '把 ' + leftCount() + ' 颗球打进袋 · 按住向后拉杆，松手击球' : (G.kind === 'daily' ? '每日一杆 · 不限杆 · 标准 ' + G.cfg.par + ' 杆' : (G.kind === 'free' ? '自由模式 · 不限杆 · 点「摆球」随时调整台面' : '自由练习 · 不限杆'))));
+  setTip(aimTipText());
   syncPower();
   updateHud();
 }
@@ -2652,6 +2709,7 @@ function finishEditDrag(){
 canvas.addEventListener('pointerdown', e => {
   Sfx.ensure();
   if (mode !== 'playing' || !G || G.phase !== 'aim' || G.turn !== 'p1') return;
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
   e.preventDefault();
   if (G.kind === 'free' && G.edit){ editPointerDown(e); return; }
   aim.dragging = true;
@@ -2663,11 +2721,19 @@ canvas.addEventListener('pointerdown', e => {
     return;
   }
   aim.mode = 'pull';
+  aim.mouse = e.pointerType === 'mouse';
   aim.x0 = e.clientX;
   aim.y0 = e.clientY;
   G.power = 0;
+  if (aim.mouse){
+    const p = toTable(e.clientX, e.clientY);
+    const cue = G.balls.find(b => b.id === 0 && !b.potted);
+    if (cue && Math.hypot(p.x - cue.x, p.y - cue.y) > R * 1.3) G.angle = Math.atan2(p.y - cue.y, p.x - cue.x);
+    setTip('角度已锁定 · 按住向后拖动蓄力，松手击球 · 按 Esc 取消');
+  }
   syncPower();
 });
+canvas.addEventListener('contextmenu', e => e.preventDefault());
 canvas.addEventListener('pointermove', e => {
   if (mode !== 'playing' || !G || G.phase !== 'aim' || G.turn !== 'p1') return;
   if (aim.dragging && e.pointerId === aim.id){
@@ -2677,6 +2743,12 @@ canvas.addEventListener('pointermove', e => {
       if (b){ b.x = p.x + aim.gx; b.y = p.y + aim.gy; }
     } else if (aim.mode === 'place'){
       setGhost(toTable(e.clientX, e.clientY));
+    } else if (aim.mouse){
+      const ddx = (e.clientX - aim.x0) / view.s, ddy = (e.clientY - aim.y0) / view.s;
+      const bd = dirToDesign(-Math.cos(G.angle), -Math.sin(G.angle));
+      const len = (ddx * bd.x + ddy * bd.y) / geo.ts;
+      G.power = clamp((len - PULL_DEAD) / PULL_RANGE, 0, 1);
+      syncPower();
     } else {
       const ddx = (e.clientX - aim.x0) / view.s, ddy = (e.clientY - aim.y0) / view.s;
       const len = Math.hypot(ddx, ddy) / geo.ts;
@@ -2697,7 +2769,7 @@ function endPointer(e, cancelled){
   if (!aim.dragging || e.pointerId !== aim.id) return;
   aim.dragging = false;
   if (cancelled){
-    if (G && aim.mode === 'pull'){ G.power = 0; syncPower(); }
+    if (G && aim.mode === 'pull'){ G.power = 0; syncPower(); if (G.phase === 'aim' && !G.edit) setTip(aimTipText()); }
     else if (G && aim.mode === 'edit'){ const b = G.balls.find(x => x.id === aim.ballId); if (b){ b.x = aim.ox; b.y = aim.oy; } aim.ballId = null; }
     return;
   }
@@ -2713,9 +2785,10 @@ function endPointer(e, cancelled){
   } else {
     G.power = 0;
     syncPower();
+    if (aim.mouse) setTip(aimTipText());
     if (!G.tapHinted){
       G.tapHinted = true;
-      toast('按住台面向后拉杆蓄力，松手击球', 'warn', 1600);
+      toast(aim.mouse ? '移动鼠标只负责瞄准 · 按住向后拖动蓄力，松手击球' : '按住台面向后拉杆蓄力，松手击球', 'warn', 1700);
     }
   }
 }
@@ -2727,8 +2800,15 @@ window.addEventListener('keydown', e => {
   const code = e.code;
   if (code === 'KeyM'){ toggleMute(); return; }
   if (mode === 'playing' && G){
+    if ((code === 'Escape' || code === 'KeyP') && aim.dragging && aim.mode === 'pull'){
+      aim.dragging = false;
+      if (G.phase === 'aim'){ G.power = 0; syncPower(); setTip(aimTipText()); }
+      e.preventDefault();
+      return;
+    }
     if (code === 'Escape' || code === 'KeyP'){ pauseRun(); e.preventDefault(); return; }
     if (G.kind === 'free' && code === 'KeyE'){ toggleEdit(); e.preventDefault(); return; }
+    if (G.kind === 'free' && (code === 'KeyZ' || code === 'KeyU')){ undoShot(); e.preventDefault(); return; }
     if (G.phase === 'aim' && G.turn === 'p1' && !G.ballInHand && !G.edit){
       if (code === 'ArrowLeft'){ G.angle -= e.shiftKey ? 0.0045 : 0.026; e.preventDefault(); return; }
       if (code === 'ArrowRight'){ G.angle += e.shiftKey ? 0.0045 : 0.026; e.preventDefault(); return; }
@@ -2737,7 +2817,7 @@ window.addEventListener('keydown', e => {
       if (code === 'Space'){
         e.preventDefault();
         if (e.repeat) return;
-        if (G.power < MIN_POWER){ toast('先用 ↑ ↓ 调力度，或按住台面向后拉杆', 'warn', 1500); return; }
+        if (G.power < MIN_POWER){ toast('先用 ↑ ↓ 调力度，或按住向后拖动蓄力', 'warn', 1500); return; }
         launchShot(G.angle, G.power);
         return;
       }
@@ -2764,7 +2844,7 @@ window.addEventListener('keydown', e => {
 function on(id, fn){
   const el = $(id);
   if (!el) return;
-  el.addEventListener('click', () => { Sfx.ensure(); Sfx.click(); fn(); });
+  el.addEventListener('click', () => { Sfx.ensure(); Sfx.click(); fn(); try { el.blur(); } catch(err){} });
 }
 function resetSaveClick(){
   const btn = $('btnResetSave');
@@ -2796,6 +2876,7 @@ function bindEvents(){
   on('btnBackAch', goMenu);
   on('btnBackSettings', goMenu);
   on('btnBackHelp', goMenu);
+  on('btnUndo', undoShot);
   on('btnEdit', toggleEdit);
   on('btnHint', doHint);
   on('btnRestart', restartSame);

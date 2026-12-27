@@ -208,7 +208,7 @@ node tests/bot.js              # 贪心机器人跑 5 关 + 硬核 + 每日 + �
 | 作品 | 目录 | 说明 |
 |---|---|---|
 | 慢半拍 · 萝卜防线 | 根目录 `index.html` | 本文件介绍的单文件回合制塔防 |
-| 一杆清台 | [`billiards/index.html`](billiards/index.html) · [`billiards/README.md`](billiards/README.md) | 单文件网页台球：闯关清台 20 关 5 章、八球对战 AI、每日一杆、自由练习、自由模式（v0.2.2） |
+| 一杆清台 | [`billiards/index.html`](billiards/index.html) · [`billiards/README.md`](billiards/README.md) | 单文件网页台球：闯关清台 20 关 5 章、八球对战 AI、每日一杆、自由练习、自由模式（v0.4.0） |
 
 ---
 
