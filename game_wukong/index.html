@@ -1,0 +1,3038 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="version" content="0.1.0">
+<title>字阵西游 · 神将文字塔防</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#d8cdaa;font-family:"KaiTi","STKaiti","Kaiti SC","SimSun","Songti SC",serif;color:#3b3226;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{background:radial-gradient(circle at 50% 0%,#f3ecd8,#d9cea8 72%)}
+#stage{position:relative;width:100%;height:100%;overflow:hidden}
+.hidden{display:none!important}
+button{font-family:inherit;color:inherit;cursor:pointer}
+.flex1{flex:1}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;overflow-y:auto;padding:max(12px,env(safe-area-inset-top)) 12px max(16px,env(safe-area-inset-bottom));touch-action:pan-y;overscroll-behavior:contain;z-index:5}
+.screen.show{display:flex}
+.panel-screen{background:rgba(58,46,30,.55);justify-content:center;padding:12px}
+.panel{width:min(100%,520px);max-height:100%;display:flex;flex-direction:column;background:#f4ecd8;border:3px solid #8a6a3f;border-radius:16px;box-shadow:0 6px 0 rgba(60,40,20,.35),0 10px 24px rgba(0,0,0,.25);overflow:hidden}
+.panel-top{position:relative;display:flex;align-items:center;gap:8px;padding:10px 12px;background:linear-gradient(#f0b63a,#e2a02a);border-bottom:3px solid #8a6a3f;flex-shrink:0}
+.panel-top h2{margin:0;flex:1;text-align:center;font-size:1.25em;letter-spacing:.08em;color:#4a2c0a;text-shadow:0 1px 0 #ffe7a6}
+.backbtn{min-width:2.4em;height:2em;border:2px solid #6a4a24;border-radius:10px;background:#fbf3dc;font-size:1em;font-weight:700}
+.panel-body{padding:12px;overflow-y:auto;touch-action:pan-y;flex:1;min-height:0}
+.panel-foot{padding:8px 12px 10px;font-size:.82em;color:#7a6545;text-align:center;flex-shrink:0}
+/* ---------- 主界面 ---------- */
+.menu{justify-content:flex-start;background:radial-gradient(circle at 50% 24%,#fbf5e2,#eadcba 70%);gap:10px}
+.topbar{width:min(100%,480px);display:flex;align-items:center;gap:8px;padding:6px 4px 0}
+.avatar{width:44px;height:44px;border-radius:12px;border:3px solid #8a6a3f;background:linear-gradient(#ffd98a,#f2b13c);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.4em;color:#6a2f0c;box-shadow:inset 0 0 0 2px #fff3cf}
+.coinbox{display:flex;align-items:center;gap:6px;background:#3a3226;color:#ffe08a;border-radius:16px;padding:4px 14px 4px 6px;font-weight:700;font-size:1.05em}
+.coin{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe89a,#e0a020);border:2px solid #8a5a10;display:inline-block}
+.iconbtn{width:40px;height:40px;border-radius:12px;border:3px solid #8a6a3f;background:#fbf3dc;font-size:1.05em;font-weight:700}
+.m-title{text-align:center;margin-top:10px}
+.logo{font-size:3.6em;font-weight:700;letter-spacing:.06em;color:#3b2a12;text-shadow:0 3px 0 #fff3cf,0 6px 0 rgba(138,106,63,.35)}
+.sub{font-size:1.05em;letter-spacing:.34em;color:#8a6a3f;margin-top:4px}
+.m-btns{width:min(100%,460px);display:flex;flex-direction:column;gap:12px;margin-top:14px}
+.btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;padding:8px 10px;border:3px solid #8a6a3f;border-radius:14px;background:linear-gradient(#fbe9b6,#efc25e);font-size:1.12em;font-weight:700;color:#4a2c0a;box-shadow:0 4px 0 #b98a3e,inset 0 0 0 2px #fff6dc}
+.btn small{font-size:.62em;font-weight:400;color:#7a5a30}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #b98a3e}
+.btn.big{min-height:72px;font-size:1.45em;background:linear-gradient(#ffd465,#eea82c)}
+.m-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.verline{margin-top:auto;padding-top:14px;font-size:.8em;color:#8a7a5c;text-align:center}
+/* ---------- 选关 / 列表 ---------- */
+.stage-card{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:10px;border:2px solid #8a6a3f;border-radius:12px;background:#fbf5e2;cursor:pointer}
+.stage-card.locked{opacity:.55;filter:grayscale(.4)}
+.stage-card .sc-ico{width:46px;height:46px;flex-shrink:0;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.35em;font-weight:700;color:#fff;border:2px solid rgba(60,40,20,.4);text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.stage-card .sc-main{flex:1;min-width:0}
+.stage-card .sc-name{font-size:1.12em;font-weight:700}
+.stage-card .sc-sub{font-size:.8em;color:#7a6545;margin-top:2px}
+.stage-card .sc-right{text-align:right;font-size:.86em;flex-shrink:0}
+.stars{color:#e0a020;letter-spacing:2px;font-size:1.05em}
+.stars .off{color:#c9bfa6}
+/* ---------- 我的神将 ---------- */
+.gen-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.gen-card{border:2px solid #8a6a3f;border-radius:12px;background:#fbf5e2;padding:6px 6px 7px;text-align:center;cursor:pointer}
+.gen-card .gname{font-size:1.32em;font-weight:700;line-height:1.15;text-shadow:0 1px 0 #fff}
+.gen-card .gname.orange{color:#d98a16}
+.gen-card .gname.purple{color:#8a56c2}
+.gen-card .gweapon{margin-top:5px;border-radius:9px;padding:2px 4px;font-size:.76em;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.q-green{background:#4f9d5a}.q-blue{background:#3f7fbf}.q-purple{background:#8a5cc4}.q-orange{background:#d98324}.q-white{background:#b9b6ab}
+/* ---------- 武器库 ---------- */
+.arm-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.arm-cell{position:relative;display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:10px;color:#fff;font-size:.9em;font-weight:700;cursor:pointer;border:2px solid rgba(50,35,15,.45);min-height:44px}
+.arm-cell .wname{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 1px rgba(0,0,0,.3)}
+.arm-cell .wcnt{font-size:.78em;background:rgba(40,25,10,.55);border-radius:8px;padding:1px 6px}
+.arm-cell.none{opacity:.42;filter:grayscale(.6)}
+.arm-cell.recycle-mode{outline:2px dashed #fff2b0}
+.arm-cell .wico{width:20px;height:20px;flex-shrink:0;border-radius:6px;background:rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;font-size:.72em}
+.arm-pager{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:12px}
+.arm-pager button{width:44px;height:36px;border:2px solid #8a6a3f;border-radius:10px;background:#fbf3dc;font-size:1.1em;font-weight:700}
+.arm-pager span{font-size:1em;font-weight:700}
+.qlegend{display:flex;gap:8px;justify-content:center;margin-top:10px;font-size:.82em;color:#7a6545;flex-wrap:wrap}
+.qlegend i{font-style:normal;color:#fff;border-radius:6px;padding:1px 6px;border:1px solid rgba(50,35,15,.3)}
+.recycle-btn{margin-top:10px;width:100%;height:44px;border:3px solid #8a6a3f;border-radius:12px;background:linear-gradient(#f0a08a,#d9534f);color:#fff;font-size:1.05em;font-weight:700;text-shadow:0 1px 1px rgba(0,0,0,.35);box-shadow:0 3px 0 #9a3b37}
+.recycle-btn.on{background:linear-gradient(#a8d08a,#5aa04a);box-shadow:0 3px 0 #3b6f2e}
+/* ---------- 惊喜转盘 ---------- */
+.wheel-coins{display:flex;justify-content:center;align-items:center;gap:8px;margin-bottom:10px;font-weight:700}
+.wheel-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.wheel-cell{border-radius:12px;border:2px solid #8a6a3f;padding:8px 4px 6px;text-align:center;background:#fbf5e2;min-height:86px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;position:relative;overflow:hidden}
+.wheel-cell .wico2{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.25em;font-weight:700;color:#fff;border:2px solid rgba(50,35,15,.35);text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.wheel-cell .wnm{font-size:.8em;font-weight:700;line-height:1.1}
+.wheel-cell .wtag{position:absolute;top:0;right:0;font-size:.62em;padding:1px 5px;border-bottom-left-radius:8px;color:#fff;background:#b06a2a}
+.wheel-cell.owned::after{content:'已拥有';position:absolute;left:4px;top:4px;font-size:.62em;background:#4f9d5a;color:#fff;border-radius:6px;padding:0 4px}
+.wheel-cell.hot{box-shadow:0 0 0 3px #ffd94a,0 0 16px #ffd94a;transform:scale(1.03)}
+.wheel-center{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:50%;aspect-ratio:1/1;align-self:center;justify-self:center;width:96%;border:3px solid #8a6a3f;background:radial-gradient(circle at 40% 32%,#ffe07a,#f0a020);font-weight:700;font-size:1.15em;color:#5a3408;box-shadow:0 4px 0 #b97a1e,inset 0 0 0 3px #fff3c4}
+.wheel-center small{font-size:.6em;font-weight:400}
+.wheel-center:active{transform:translateY(2px)}
+.wheel-center:disabled{opacity:.6}
+.myitems{margin-top:14px;border:2px solid #8a6a3f;border-radius:12px;background:#fbf5e2;padding:8px 10px}
+.myitems h3{margin:0 0 6px;font-size:.95em;text-align:center;background:#f0b63a;border-radius:8px;padding:2px 0;border:1px solid #8a6a3f}
+.mi-row{display:flex;align-items:center;gap:6px;margin:5px 0;font-size:.86em;flex-wrap:wrap}
+.mi-row b{flex-shrink:0;color:#6a4a24}
+.mi-chip{border:1px solid #8a6a3f;border-radius:8px;padding:1px 7px;background:#fff6dc;font-size:.95em}
+.wheel-note{text-align:center;font-size:.8em;color:#7a6545;margin-top:8px}
+/* ---------- 娱乐模式 ---------- */
+.fun-card{border:2px solid #8a6a3f;border-radius:12px;background:#fbf5e2;padding:10px 12px;margin-bottom:10px;display:flex;align-items:center;gap:10px}
+.fun-card .fc-main{flex:1;min-width:0}
+.fun-card .fc-name{font-size:1.12em;font-weight:700}
+.fun-card .fc-sub{font-size:.8em;color:#7a6545;margin-top:3px}
+.fun-card .fc-btn{flex-shrink:0;border:2px solid #8a6a3f;border-radius:10px;padding:7px 12px;background:linear-gradient(#ffd465,#eea82c);font-weight:700;font-size:.95em;color:#4a2c0a}
+.fun-card .fc-btn.off{background:#d9d2bf;color:#7a6f58;font-size:.8em;padding:6px 8px}
+.fun-rank{margin-top:6px;border:2px solid #8a6a3f;border-radius:12px;background:#fbf5e2;padding:8px 10px;font-size:.84em}
+.fun-rank h3{margin:0 0 6px;text-align:center;font-size:1em}
+.fun-rank .rk-row{display:flex;justify-content:space-between;gap:6px;padding:2px 0;border-bottom:1px dashed #d8c9a4}
+.fun-rank .rk-row:last-child{border-bottom:none}
+/* ---------- 对局 ---------- */
+#battle{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;z-index:2;background:radial-gradient(circle at 50% 0%,#f3ecd8,#d9cea8 72%);padding-top:env(safe-area-inset-top)}
+#hudTop{width:100%;max-width:560px;display:flex;align-items:center;gap:8px;padding:6px 10px 4px;flex-shrink:0;flex-wrap:wrap}
+.hud-pause{width:38px;height:38px;border-radius:10px;border:3px solid #5a6a6a;background:#dfe9e6;font-weight:700;font-size:1em;color:#2f4a4a;flex-shrink:0}
+.hud-peach{display:flex;align-items:center;gap:5px;background:#3a3226;color:#ffe08a;border-radius:14px;padding:2px 12px 2px 4px;font-weight:700;font-size:1.02em}
+.peach-ico{width:20px;height:20px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(circle at 35% 30%,#ffd3d8,#f08a9a 60%,#e06a7a);border:2px solid #a84a5a;display:inline-block;flex-shrink:0}
+.hud-title{flex:1;min-width:0;text-align:center;line-height:1.1}
+.hud-title .ht-name{font-size:1.12em;font-weight:700;color:#2f4a2f;letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud-title .ht-wave{font-size:.8em;color:#6a5a3a}
+.hud-hp{font-size:.9em;font-weight:700;color:#c0392b;white-space:nowrap}
+.hud-speed,.hud-next{height:34px;padding:0 10px;border-radius:10px;border:2px solid #8a6a3f;background:#fbf3dc;font-weight:700;font-size:.9em;flex-shrink:0}
+.hud-next{background:linear-gradient(#ffd465,#eea82c);color:#4a2c0a}
+#battleMain{display:flex;flex-direction:column;align-items:center;width:100%;flex:1;min-height:0;gap:4px}
+#boardCol{position:relative;flex-shrink:0;line-height:0}
+#game{display:block;border-radius:12px;border:3px solid #8a6a3f;box-shadow:0 4px 0 rgba(90,65,35,.35);touch-action:none;background:#cfc7ad}
+#tip{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);max-width:92%;padding:5px 12px;border-radius:12px;background:rgba(255,251,236,.95);border:2px solid #8a6a3f;font-size:.86em;line-height:1.35;color:#4a3418;text-align:center;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.18);transition:opacity .2s;opacity:0}
+#tip.show{opacity:1}
+#hudBottom{width:100%;max-width:560px;display:flex;flex-direction:column;gap:6px;padding:4px 10px max(8px,env(safe-area-inset-bottom));flex-shrink:0}
+.hb-row{display:flex;align-items:center;gap:8px}
+.yantai{width:56px;flex-shrink:0;border:2px solid #6a6a6a;border-radius:12px;background:#efe9da;padding:3px 0 2px;display:flex;flex-direction:column;align-items:center;font-size:.72em;font-weight:700;color:#555;line-height:1.1}
+.yantai .yi{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 40% 30%,#8a8f94,#3d4247);color:#f3ecd8;display:flex;align-items:center;justify-content:center;font-size:1.25em;font-weight:700}
+.scroll{flex:1;display:flex;align-items:stretch;gap:4px;min-width:0;background:#fbf3dc;border:2px solid #b98a3e;border-radius:10px;padding:4px 8px;position:relative;min-height:58px}
+.scroll::before,.scroll::after{content:'';width:8px;flex-shrink:0;border-radius:4px;background:linear-gradient(#c98a3a,#8a5a24)}
+.slot{flex:1;min-width:0;border-radius:8px;border:1px dashed #c9b48a;display:flex;align-items:center;justify-content:center;font-size:1.5em;font-weight:700;cursor:pointer;position:relative;color:#3b3226}
+.slot.filled{border:2px solid #b98a3e;background:linear-gradient(#fffdf4,#f0e6cc);box-shadow:0 2px 0 #c9a86a}
+.slot.sel{outline:3px solid #f0a020;transform:translateY(-3px);box-shadow:0 5px 0 #c97a10}
+.slot.genchar{color:#c46a1a}
+.speedbtn{width:50px;height:50px;flex-shrink:0;border-radius:12px;border:2px solid #8a6a3f;background:#fbf3dc;font-weight:700;font-size:.95em;color:#4a3418}
+.speedbtn.on{background:linear-gradient(#ffd465,#eea82c)}
+.summonbtn{flex:1;height:52px;border:3px solid #8a6a3f;border-radius:26px;background:linear-gradient(#ffd465,#eea82c);font-size:1.3em;font-weight:700;color:#4a2c0a;box-shadow:0 4px 0 #b97a1e,inset 0 0 0 2px #fff3c4;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
+.summonbtn small{font-size:.55em;font-weight:700;display:flex;align-items:center;gap:4px}
+.summonbtn .peach-ico{width:14px;height:14px;border-width:1px}
+.summonbtn:disabled{opacity:.5;filter:grayscale(.4)}
+.summonbtn:active{transform:translateY(2px);box-shadow:0 2px 0 #b97a1e}
+.itembtn{height:52px;min-width:74px;flex-shrink:0;border:2px solid #8a6a3f;border-radius:14px;background:linear-gradient(#fff4d2,#f2d68a);font-weight:700;font-size:.86em;color:#4a3418;position:relative;padding:2px 8px;line-height:1.15}
+.itembtn small{display:block;font-size:.76em;font-weight:400;color:#7a5a30}
+.itembtn.on{background:linear-gradient(#ffd465,#eea82c);outline:2px solid #6a4a24}
+.itembtn .cd{position:absolute;inset:0;border-radius:12px;background:rgba(40,30,15,.55);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.05em}
+.itembtn:disabled{opacity:.5}
+.items-row{flex-wrap:wrap;gap:6px}
+.items-row .itembtn{height:44px;min-width:62px;font-size:.78em;border-radius:12px}
+.items-row .passive{background:#efe9da;color:#6a5a40;opacity:.92}
+.towerpanel{position:absolute;right:10px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 170px);width:min(250px,72vw);background:#fbf5e2;border:3px solid #8a6a3f;border-radius:14px;padding:9px 11px;z-index:6;box-shadow:0 6px 18px rgba(0,0,0,.3);font-size:.86em}
+.towerpanel h3{margin:0 0 4px;font-size:1.12em;display:flex;align-items:center;gap:6px}
+.towerpanel .tp-lv{font-size:.74em;background:#f0b63a;border-radius:8px;padding:1px 6px;border:1px solid #8a6a3f}
+.towerpanel .tp-line{color:#5a4630;line-height:1.45}
+.towerpanel .tp-skill{color:#a85a10;font-weight:700;margin-top:3px}
+.towerpanel .tp-hint{font-size:.82em;color:#7a6545;margin-top:4px}
+.towerpanel .tp-btns{display:flex;gap:6px;margin-top:7px}
+.towerpanel .tp-btns button{flex:1;height:34px;border:2px solid #8a6a3f;border-radius:9px;background:#fff6dc;font-weight:700;font-size:.9em}
+.towerpanel .tp-btns button.danger{background:#f3b8a8}
+/* 宽屏桌面布局 */
+body.wide #hudTop{max-width:none;width:100%;padding:8px 18px 4px}
+body.wide #battleMain{flex-direction:row;align-items:flex-start;justify-content:center;gap:16px;padding:4px 12px 10px;width:100%;max-width:1080px;margin:0 auto}
+body.wide #hudBottom{width:300px;max-width:none;padding:8px 10px;background:#f4ecd8;border:3px solid #8a6a3f;border-radius:16px;box-shadow:0 4px 0 rgba(90,65,35,.3);margin-top:0}
+body.wide .towerpanel{right:auto;bottom:auto;position:fixed;right:24px;bottom:24px}
+body.wide .screen.menu .m-btns{width:min(100%,520px)}
+/* ---------- 通用弹层 / 结算 / 暂停 / 代码x ---------- */
+.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(40,30,18,.6);z-index:20;overflow-y:auto}
+.overlay .panel{width:min(100%,480px)}
+.codex-tabs{display:flex;gap:6px;margin-bottom:10px}
+.codex-tabs button{flex:1;height:38px;border:2px solid #8a6a3f;border-radius:10px;background:#efe5cb;font-weight:700;font-size:.95em;color:#6a5a40}
+.codex-tabs button.on{background:#fffaf0;color:#3b2a12;box-shadow:inset 0 -3px 0 #f0b63a}
+.prob-row{display:flex;justify-content:space-around;gap:6px;margin:8px 0 4px;flex-wrap:wrap}
+.prob-item{text-align:center;font-size:.86em}
+.prob-item .ptile{width:44px;height:44px;border-radius:8px;border:2px solid #b98a3e;background:linear-gradient(#fffdf4,#efe4c8);display:flex;align-items:center;justify-content:center;font-size:1.6em;font-weight:700;margin:0 auto 3px}
+.prob-item b{display:block;font-size:.95em;color:#4a3418}
+.prob-head{font-weight:700;font-size:.95em;margin:8px 0 2px;color:#4a3418}
+.gchar-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;border:2px solid #b98a3e;border-radius:10px;padding:6px;background:#fffaf0}
+.gchar-cell{text-align:center;font-size:1.25em;font-weight:700;color:#d98a16;position:relative;padding:2px 0}
+.gchar-cell.purple{color:#8a56c2}
+.gchar-cell small{font-size:.5em;color:#7a6545;font-weight:400;margin-left:1px}
+.codex-gens{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.codex-gen{border:2px solid #b98a3e;border-radius:10px;background:#fffaf0;text-align:center;padding:5px 2px;font-size:1em;font-weight:700;cursor:pointer}
+.codex-gen.orange{color:#d98a16}.codex-gen.purple{color:#8a56c2}
+.codex-detail{border:2px solid #b98a3e;border-radius:12px;background:#fffaf0;padding:10px 12px;margin-bottom:8px;font-size:.88em}
+.codex-detail h3{margin:0 0 4px;font-size:1.3em}
+.codex-detail .cd-skill{color:#a85a10;font-weight:700}
+.codex-detail .cd-desc{color:#5a4630;line-height:1.45}
+.lib-row{display:flex;align-items:center;gap:8px;padding:5px 2px;border-bottom:1px dashed #d8c9a4;font-size:.9em}
+.lib-row:last-child{border-bottom:none}
+.lib-tok{width:34px;height:34px;border-radius:8px;border:2px solid #b98a3e;background:#fffdf4;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.15em;flex-shrink:0}
+.result-card{width:min(100%,420px);background:#f4ecd8;border:3px solid #8a6a3f;border-radius:18px;padding:16px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.result-card.win{border-color:#c98a2a;box-shadow:0 0 0 4px rgba(240,182,58,.35),0 8px 24px rgba(0,0,0,.35)}
+.result-card .r-title{font-size:1.7em;font-weight:700;color:#4a2c0a;text-shadow:0 2px 0 #fff3cf}
+.result-card .r-sub{font-size:.86em;color:#7a6545;margin-top:2px}
+.result-card .r-stars{font-size:2em;color:#e0a020;letter-spacing:6px;margin:8px 0 4px}
+.result-card .r-stars .off{color:#c9bfa6}
+.result-card .r-stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0;font-size:.9em}
+.result-card .r-stat{background:#fbf5e2;border:1px solid #d8c9a4;border-radius:9px;padding:5px 4px}
+.result-card .r-stat b{display:block;font-size:1.05em;color:#4a2c0a}
+.result-card .r-reward{font-size:.92em;color:#a85a10;font-weight:700;margin-bottom:10px;line-height:1.4}
+.result-card .r-btns{display:flex;flex-direction:column;gap:8px}
+.result-card .r-btns .btn{min-height:46px;font-size:1em}
+.pause-card{width:min(100%,320px);background:#f4ecd8;border:3px solid #8a6a3f;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:9px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.pause-card h2{margin:0 0 4px;text-align:center;font-size:1.3em;color:#4a2c0a}
+.pause-card .btn{min-height:44px;font-size:.98em}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 4px;border-bottom:1px dashed #d8c9a4;font-size:.95em}
+.set-row:last-child{border-bottom:none}
+.set-row button{min-width:74px;height:34px;border:2px solid #8a6a3f;border-radius:9px;background:#fbf3dc;font-weight:700;font-size:.9em}
+.set-row button.on{background:linear-gradient(#ffd465,#eea82c)}
+.set-row button.danger{background:#f3b8a8}
+/* 详情弹窗 */
+#modal{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(30,22,12,.6);z-index:30}
+.modal-card{position:relative;width:min(100%,360px);max-height:86%;overflow-y:auto;background:#f4ecd8;border:3px solid #8a6a3f;border-radius:16px;padding:14px;box-shadow:0 10px 28px rgba(0,0,0,.4);font-size:.92em}
+.modal-card h3{margin:0 0 6px;font-size:1.25em;text-align:center}
+.modal-close{position:absolute;right:8px;top:8px;width:30px;height:30px;border-radius:50%;border:2px solid #8a6a3f;background:#f3b8a8;font-weight:700;font-size:.95em}
+.modal-card .m-sub{text-align:center;color:#7a6545;font-size:.86em;margin-bottom:8px}
+.modal-card .m-line{line-height:1.55;margin:3px 0}
+.modal-card .m-skill{color:#a85a10;font-weight:700;margin-top:6px}
+.modal-card .m-btns{display:flex;gap:8px;margin-top:10px}
+.modal-card .m-btns button{flex:1;min-height:38px;border:2px solid #8a6a3f;border-radius:10px;background:#fff6dc;font-weight:700;font-size:.92em}
+.modal-card .m-btns button.primary{background:linear-gradient(#ffd465,#eea82c)}
+.modal-card .m-btns button.danger{background:#f3b8a8}
+.wpick{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.wpick button{border:2px solid rgba(50,35,15,.35);border-radius:9px;padding:6px 4px;color:#fff;font-weight:700;font-size:.82em;line-height:1.2}
+.wpick button.cur{outline:3px solid #f0a020}
+.wpick button:disabled{opacity:.35}
+#toast{position:absolute;left:50%;bottom:15%;transform:translateX(-50%);max-width:88%;padding:7px 16px;border-radius:16px;background:rgba(46,36,22,.92);color:#ffe8b0;font-size:.92em;text-align:center;z-index:40;pointer-events:none;opacity:0;transition:opacity .2s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#toast.show{opacity:1}
+/* 紧凑 / 触屏 */
+@media (max-width:400px){
+  .logo{font-size:3em}
+  .btn{min-height:46px;font-size:1em}
+  .btn.big{min-height:62px;font-size:1.28em}
+  .gen-card .gname{font-size:1.16em}
+  .arm-cell{font-size:.8em;min-height:40px}
+  .slot{font-size:1.3em}
+  .scroll{min-height:52px}
+  .summonbtn{height:46px;font-size:1.15em}
+  .itembtn{height:46px;min-width:64px}
+  .hud-pause{width:34px;height:34px}
+}
+/* 横屏小高度：提醒 */
+#rotateHint{position:absolute;inset:0;z-index:60;background:rgba(30,22,12,.78);display:none;align-items:center;justify-content:center;padding:20px;text-align:center;color:#ffe8b0;font-size:1.05em}
+#rotateHint.show{display:flex}
+#rotateHint button{margin-top:12px;display:block;margin-left:auto;margin-right:auto;border:2px solid #8a6a3f;border-radius:10px;background:#fbf3dc;padding:7px 14px;font-weight:700}
+body.reduce .slot.sel{transform:none}
+body.reduce *{animation:none!important;transition:none!important}
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- ===== 主界面 ===== -->
+  <section class="screen menu show" id="scrMenu">
+    <div class="topbar">
+      <div class="avatar">悟</div>
+      <div class="coinbox"><span class="coin"></span><span id="menuCoins">0</span></div>
+      <div class="flex1"></div>
+      <button class="iconbtn" id="btnSettings" aria-label="设置">设</button>
+    </div>
+    <div class="m-title">
+      <div class="logo">字阵西游</div>
+      <div class="sub">神将文字塔防</div>
+    </div>
+    <div class="m-btns">
+      <button class="btn big" id="btnStages">开始守关<small>战役 · 5 关</small></button>
+      <div class="m-grid">
+        <button class="btn" id="btnFun">娱乐模式<small>每日轮换</small></button>
+        <button class="btn" id="btnGenerals">我的神将<small>12 神将</small></button>
+        <button class="btn" id="btnArmory">武器库<small>图鉴与回收</small></button>
+        <button class="btn" id="btnWheel">惊喜转盘<small>每日重置</small></button>
+      </div>
+    </div>
+    <div class="verline"><span id="verTag">v0.1.0</span></div>
+  </section>
+
+  <!-- ===== 选关 ===== -->
+  <section class="screen panel-screen" id="scrStages">
+    <div class="panel">
+      <div class="panel-top"><button class="backbtn" data-back="menu">返</button><h2>开始守关</h2><span style="width:2.4em"></span></div>
+      <div class="panel-body" id="stageList"></div>
+      <div class="panel-foot">守住灵桃树，清光全部波次即可通关；剩余生命越多星章越多</div>
+    </div>
+  </section>
+
+  <!-- ===== 娱乐模式 ===== -->
+  <section class="screen panel-screen" id="scrFun">
+    <div class="panel">
+      <div class="panel-top"><button class="backbtn" data-back="menu">返</button><h2>娱乐模式</h2><span style="width:2.4em"></span></div>
+      <div class="panel-body">
+        <div id="funList"></div>
+        <div class="fun-rank" id="funRank"></div>
+      </div>
+      <div class="panel-foot">娱乐模式按星期开放；排行只记在本机</div>
+    </div>
+  </section>
+
+  <!-- ===== 我的神将 ===== -->
+  <section class="screen panel-screen" id="scrGenerals">
+    <div class="panel">
+      <div class="panel-top"><button class="backbtn" data-back="menu">返</button><h2>我的神将</h2><span style="width:2.4em"></span></div>
+      <div class="panel-body">
+        <div class="gen-grid" id="genGrid"></div>
+      </div>
+      <div class="panel-foot">点神将查看技能 / 更换武器；神将出战时按装备武器增加攻击</div>
+    </div>
+  </section>
+
+  <!-- ===== 武器库 ===== -->
+  <section class="screen panel-screen" id="scrArmory">
+    <div class="panel">
+      <div class="panel-top"><button class="backbtn" data-back="menu">返</button><h2>武器库</h2><span style="width:2.4em"></span></div>
+      <div class="panel-body">
+        <div class="arm-grid" id="armGrid"></div>
+        <div class="arm-pager">
+          <button id="armPrev">◀</button><span id="armPage">1/3</span><button id="armNext">▶</button>
+        </div>
+        <div class="qlegend">
+          <span>品质：</span><i class="q-white">白</i><span>&lt;</span><i class="q-green">绿</i><span>&lt;</span><i class="q-blue">蓝</i><span>&lt;</span><i class="q-purple">紫</i><span>&lt;</span><i class="q-orange">橙</i>
+        </div>
+        <button class="recycle-btn" id="btnRecycle">回收武器</button>
+      </div>
+      <div class="panel-foot" id="armFoot">点击武器查看详情；开启回收模式后点武器即可回收换金币</div>
+    </div>
+  </section>
+
+  <!-- ===== 惊喜转盘 ===== -->
+  <section class="screen panel-screen" id="scrWheel">
+    <div class="panel">
+      <div class="panel-top"><button class="backbtn" data-back="menu">返</button><h2>惊喜转盘</h2><span style="width:2.4em"></span></div>
+      <div class="panel-body">
+        <div class="wheel-coins"><span class="coin"></span><span id="wheelCoins">0</span></div>
+        <div class="wheel-grid" id="wheelGrid"></div>
+        <div class="myitems" id="myItems"></div>
+        <div class="wheel-note">道具每日 0 点重置；今日首抽 15 金币，之后每次 30 金币</div>
+      </div>
+      <div class="panel-foot">抽到的武器请到武器库查看；道具可在对局底部使用</div>
+    </div>
+  </section>
+
+  <!-- ===== 设置 ===== -->
+  <section class="screen panel-screen" id="scrSettings">
+    <div class="panel">
+      <div class="panel-top"><button class="backbtn" data-back="menu">返</button><h2>设置</h2><span style="width:2.4em"></span></div>
+      <div class="panel-body">
+        <div class="set-row"><span>音效</span><button id="setMute">开</button></div>
+        <div class="set-row"><span>减弱动态</span><button id="setReduce">关</button></div>
+        <div class="set-row"><span>清除存档</span><button class="danger" id="setClear">清除</button></div>
+        <div class="set-row"><span>版本</span><span id="setVer">v0.1.0</span></div>
+      </div>
+      <div class="panel-foot">存档保存在本机浏览器（localStorage），不联网、不索要账号</div>
+    </div>
+  </section>
+
+  <!-- ===== 对局 ===== -->
+  <section id="battle" class="hidden">
+    <div id="hudTop">
+      <button class="hud-pause" id="btnPause" aria-label="暂停">Ⅱ</button>
+      <div class="hud-peach"><span class="peach-ico"></span><span id="peachCount">0</span></div>
+      <div class="hud-title"><div class="ht-name" id="stageName">花果山</div><div class="ht-wave" id="waveLabel">第 1 波</div></div>
+      <div class="hud-hp" id="hpLabel">♥ 10</div>
+      <button class="hud-next" id="btnNext">出击 ▶</button>
+      <button class="hud-speed" id="btnSpeed">×1</button>
+    </div>
+    <div id="battleMain">
+      <div id="boardCol">
+        <canvas id="game"></canvas>
+        <div id="tip"></div>
+      </div>
+      <div id="hudBottom">
+        <div class="hb-row">
+          <button class="yantai" id="btnYantai"><span class="yi">砚</span><small>砚台</small></button>
+          <div class="scroll" id="handRow"></div>
+        </div>
+        <div class="hb-row">
+          <button class="itembtn" id="btnActive"><span id="activeName">乾坤袋</span><small>主动</small></button>
+          <button class="summonbtn" id="btnSummon">召唤<small><span class="peach-ico"></span><span id="summonCost">10</span></small></button>
+        </div>
+        <div class="hb-row items-row" id="itemsRow"></div>
+      </div>
+    </div>
+    <div class="towerpanel hidden" id="towerPanel"></div>
+  </section>
+
+  <!-- ===== 暂停 ===== -->
+  <div class="overlay hidden" id="scrPause">
+    <div class="pause-card">
+      <h2>暂停</h2>
+      <button class="btn" id="btnResume">继续守关</button>
+      <button class="btn" id="btnRestart">重新开始</button>
+      <button class="btn" id="btnQuit">退出本局</button>
+    </div>
+  </div>
+
+  <!-- ===== 结算 ===== -->
+  <div class="overlay hidden" id="scrResult">
+    <div class="result-card" id="resultCard"></div>
+  </div>
+
+  <!-- ===== 图鉴（点砚台打开） ===== -->
+  <div class="overlay hidden" id="scrCodex">
+    <div class="panel">
+      <div class="panel-top"><button class="backbtn" id="codexClose">×</button><h2>图鉴</h2><span style="width:2.4em"></span></div>
+      <div class="panel-body" id="codexBody"></div>
+    </div>
+  </div>
+
+  <!-- ===== 详情弹窗 ===== -->
+  <div id="modal" class="hidden"><div class="modal-card" id="modalCard"></div></div>
+
+  <div id="toast"></div>
+  <div id="rotateHint"><div>请竖屏游玩，棋盘更清楚<br><button id="btnRotateOk">仍然横屏游玩</button></div></div>
+</div>
+
+<script>
+// ===ENGINE_START===
+'use strict';
+
+var COLS = 10, ROWS = 12, HAND_MAX = 5, MAX_LV = 3, PREP_TIME = 4, FIRST_PREP = 8;
+var LV_MUL = [1, 1.45, 2.1];
+
+/* ---------------- 工具 ---------------- */
+function mulberry32(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function hashStr(s){ var h = 2166136261; for (var i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function clamp(v, a, b){ return v < a ? a : v > b ? b : v; }
+function randInt(rng, a, b){ return a + Math.floor(rng() * (b - a + 1)); }
+function todayStr(d){ d = d || new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function weekdayOf(dateStr){ var p = String(dateStr).split('-'); var w = new Date(+p[0], +p[1] - 1, +p[2]).getDay(); return w === 0 ? 7 : w; }
+function dayNames(days){ return days.map(function(d){ return '周' + '一二三四五六日'[d - 1]; }).join('/'); }
+function pctStr(bp){ return (bp / 100).toFixed(2) + '%'; }
+
+/* ---------------- 普通字塔 ---------------- */
+var ORD_CHARS = {
+  qiang: { id: 'qiang', char: '枪', role: '单体速射', dmg: [10, 17, 28], range: [2.5, 2.8, 3.1], period: 0.7, desc: '单体速射，均衡主力' },
+  gun:   { id: 'gun', char: '棍', role: '近战横扫', dmg: [8, 12, 20], range: [1.2, 1.4, 1.6], period: 0.9, aoe: true, stunChance: 0.2, stunDur: 0.6, desc: '横扫周围一圈，概率眩晕 0.6 秒' },
+  gong:  { id: 'gong', char: '弓', role: '远程狙击', dmg: [20, 34, 56], range: [4.5, 5.0, 5.5], period: 1.6, desc: '超远射程，高伤慢速' },
+  ying:  { id: 'ying', char: '营', role: '增益光环', range: [1.5, 1.8, 2.1], spdBuff: [0.15, 0.25, 0.40], desc: '不攻击；周围友塔攻速提升 15% / 25% / 40%' },
+  tao:   { id: 'tao', char: '桃', role: '经济', period: 6, produce: [1, 2, 3], desc: '每 6 秒产出 1 / 2 / 3 桃' }
+};
+var ORD_IDS = ['qiang', 'gun', 'gong', 'ying', 'tao'];
+
+/* ---------------- 十二神将 ---------------- */
+var GEN_CHARS = ['悟', '空', '能', '净', '哪', '吒', '金', '木', '杨', '戬', '王', '母', '阎', '玉', '帝', '嫦', '娥', '李', '靖'];
+var GENERALS = [
+  { id: 'wukong',   name: '悟空', chars: ['悟', '空'], tier: 'orange', weapon: 'huangJin', atk: 12, range: 2.6, period: 0.9,
+    skill: { name: '棍卷风云', desc: '快速旋转武器，造成多次伤害，并眩晕敌人', kind: 'spin', cd: 8, radius: 1.8, hits: 3, mul: 0.9, stun: 1.0 } },
+  { id: 'wuneng',   name: '悟能', chars: ['悟', '能'], tier: 'purple', weapon: 'zhanYao', atk: 15, range: 2.4, period: 1.1,
+    skill: { name: '横扫千军', desc: '横扫目标周围一片敌人，造成范围重击', kind: 'cleave', radius: 1.3, mul: 0.7 } },
+  { id: 'wujing',   name: '悟净', chars: ['悟', '净'], tier: 'purple', weapon: 'jiangYao', atk: 12, range: 2.6, period: 1.0,
+    skill: { name: '流沙护体', desc: '流沙环绕，持续减速身边的敌人', kind: 'aura', radius: 1.6, slow: 0.25 } },
+  { id: 'nezha',    name: '哪吒', chars: ['哪', '吒'], tier: 'orange', weapon: 'dianGang', atk: 9, range: 3.0, period: 0.8,
+    skill: { name: '三头六臂', desc: '同时攻击三个敌人', kind: 'multi', targets: 3 } },
+  { id: 'jinzha',   name: '金吒', chars: ['金', '吒'], tier: 'purple', weapon: 'hongYing', atk: 12, range: 3.0, period: 0.9,
+    skill: { name: '遁龙桩', desc: '攻击概率将敌人定身', kind: 'root', chance: 0.25, dur: 1.2 } },
+  { id: 'muzha',    name: '木吒', chars: ['木', '吒'], tier: 'purple', weapon: 'wuGou', atk: 10, range: 2.6, period: 1.0,
+    skill: { name: '双剑连斩', desc: '每次攻击连续斩击两次', kind: 'double', hits: 2, mul: 0.65 } },
+  { id: 'yangjian', name: '杨戬', chars: ['杨', '戬'], tier: 'orange', weapon: 'dianGang', atk: 14, range: 3.6, period: 0.9,
+    skill: { name: '天眼破妄', desc: '无视护甲，攻击概率暴击', kind: 'pierce', crit: 0.3, critMul: 2 } },
+  { id: 'wangmu',   name: '王母', chars: ['王', '母'], tier: 'orange', weapon: 'longShe', atk: 10, range: 3.0, period: 1.2,
+    skill: { name: '蟠桃盛宴', desc: '每波额外获得桃，并提升周围友塔伤害', kind: 'auraDmg', perWave: 2, radius: 1.8, dmgBuff: 0.2 } },
+  { id: 'yudi',     name: '玉帝', chars: ['玉', '帝'], tier: 'orange', weapon: 'qiXing', atk: 13, range: 3.2, period: 1.0,
+    skill: { name: '天威浩荡', desc: '定时降下天雷，轰击最前的敌人', kind: 'thunder', cd: 8, radius: 1.2, mul: 3 } },
+  { id: 'yanwang',  name: '阎王', chars: ['阎', '王'], tier: 'purple', weapon: 'moYe', atk: 13, range: 2.8, period: 1.0,
+    skill: { name: '生死簿', desc: '攻击残血敌人时直接斩杀', kind: 'execute', threshold: 0.25 } },
+  { id: 'change',   name: '嫦娥', chars: ['嫦', '娥'], tier: 'purple', weapon: 'sheRi', atk: 12, range: 4.0, period: 1.2,
+    skill: { name: '月华寒霜', desc: '攻击附带寒霜，范围减速敌人', kind: 'frost', radius: 1.2, slow: 0.4, dur: 2 } },
+  { id: 'lijing',   name: '李靖', chars: ['李', '靖'], tier: 'orange', weapon: 'zhanYao', atk: 13, range: 2.8, period: 1.0,
+    skill: { name: '玲珑宝塔', desc: '定时祭出宝塔，镇压一片区域的敌人', kind: 'burst', cd: 6, radius: 1.4, mul: 2.2, slow: 0.3, dur: 1.5 } }
+];
+var GENERALS_BY_ID = {};
+for (var gi = 0; gi < GENERALS.length; gi++) GENERALS_BY_ID[GENERALS[gi].id] = GENERALS[gi];
+function genForPair(a, b){
+  for (var i = 0; i < GENERALS.length; i++){
+    var g = GENERALS[i];
+    if ((g.chars[0] === a && g.chars[1] === b) || (g.chars[0] === b && g.chars[1] === a)) return g.id;
+  }
+  return null;
+}
+
+/* ---------------- 武器（32 把，三页） ---------------- */
+var QUALITY_INFO = {
+  white:  { name: '白', color: '#b9b6ab', coins: 4 },
+  green:  { name: '绿', color: '#4f9d5a', coins: 8 },
+  blue:   { name: '蓝', color: '#3f7fbf', coins: 16 },
+  purple: { name: '紫', color: '#8a5cc4', coins: 30 },
+  orange: { name: '橙', color: '#d98324', coins: 55 }
+};
+function WP(id, name, quality, atk, proc, desc){ return { id: id, name: name, quality: quality, atk: atk, proc: proc, desc: desc }; }
+var WEAPON_LIST = [
+  WP('tieJian', '铁剑', 'green', 2, { kind: 'double', chance: 0.12, hits: 2, mul: 0.7 }, '攻击时概率连击'),
+  WP('tieDao', '铁刀', 'green', 3, { kind: 'splash', chance: 0.15, radius: 0.9, mul: 0.5 }, '攻击时概率溅射周围敌人'),
+  WP('tieQiang', '铁枪', 'green', 2, { kind: 'pierce' }, '攻击无视护甲'),
+  WP('yinQiang', '银枪', 'green', 3, { kind: 'crit', chance: 0.12, mul: 2 }, '攻击概率暴击（双倍伤害）'),
+  WP('tongGun', '铜棍', 'green', 2, { kind: 'stun', chance: 0.10, dur: 0.6 }, '攻击概率眩晕敌人 0.6 秒'),
+  WP('panLongGun', '盘龙棍', 'green', 3, { kind: 'splash', chance: 0.20, radius: 1.0, mul: 0.5 }, '攻击概率溅射周围敌人'),
+  WP('wanGong', '弯弓', 'green', 3, { kind: 'spd', pct: 0.10 }, '攻速提升 10%'),
+  WP('duGong', '毒弓', 'green', 2, { kind: 'slow', chance: 0.20, pct: 0.3, dur: 1.5 }, '攻击概率使敌人减速'),
+  WP('qingFeng', '青锋宝剑', 'blue', 4, { kind: 'sword', chance: 0.12, radius: 1.4, mul: 0.8 }, '造成伤害概率触发诛仙剑阵'),
+  WP('qiXing', '七星宝剑', 'blue', 6, { kind: 'sword', chance: 0.20, radius: 1.5, mul: 0.9 }, '造成伤害概率触发诛仙剑阵'),
+  WP('daJi', '大戟', 'blue', 5, { kind: 'splash', chance: 0.25, radius: 1.1, mul: 0.6 }, '攻击概率溅射周围敌人'),
+  WP('hongYing', '红缨枪', 'blue', 4, { kind: 'double', chance: 0.25, hits: 2, mul: 0.7 }, '攻击时概率连击'),
+  WP('hunTie', '混铁棍', 'blue', 5, { kind: 'stun', chance: 0.20, dur: 0.7 }, '攻击概率眩晕敌人 0.7 秒'),
+  WP('huangJin', '黄金棍', 'blue', 6, { kind: 'crit', chance: 0.20, mul: 2 }, '攻击概率暴击（双倍伤害）'),
+  WP('chuanYun', '穿云弓', 'blue', 5, { kind: 'pierce', crit: 0.10, critMul: 2 }, '无视护甲，概率暴击'),
+  WP('longShe', '龙舌弓', 'blue', 6, { kind: 'slow', chance: 0.25, pct: 0.4, dur: 1.8 }, '攻击概率减速敌人 40%'),
+  WP('zhanYao', '斩妖剑', 'purple', 7, { kind: 'crit', chance: 0.25, mul: 1.8 }, '攻击概率暴击'),
+  WP('wuGou', '吴钩双剑', 'purple', 7, { kind: 'double', chance: 0.35, hits: 2, mul: 0.75 }, '攻击时概率连击'),
+  WP('jiangYao', '降妖宝杖', 'purple', 7, { kind: 'stun', chance: 0.25, dur: 0.8 }, '攻击概率眩晕敌人 0.8 秒'),
+  WP('benLei', '奔雷神枪', 'purple', 8, { kind: 'chain', chance: 0.25, n: 2, mul: 0.6 }, '概率引动连锁雷击'),
+  WP('moYe', '莫邪', 'purple', 9, { kind: 'execute', chance: 0.20, threshold: 0.3 }, '概率斩杀残血敌人（Boss 改受额外伤害）'),
+  WP('jiuChi', '九齿钉耙', 'purple', 8, { kind: 'splash', chance: 0.35, radius: 1.2, mul: 0.65 }, '攻击概率溅射周围敌人'),
+  WP('puTi', '菩提灵棍', 'purple', 8, { kind: 'spd', pct: 0.20 }, '攻速提升 20%'),
+  WP('daShen', '打神鞭', 'purple', 9, { kind: 'pierce', crit: 0.20, critMul: 2 }, '无视护甲，概率暴击'),
+  WP('dianGang', '点钢枪', 'purple', 7, { kind: 'crit', chance: 0.22, mul: 2 }, '攻击概率暴击（双倍伤害）'),
+  WP('sheRi', '射日弓', 'orange', 10, { kind: 'chain', chance: 0.30, n: 3, mul: 0.7 }, '概率引动多道连锁雷火'),
+  WP('jueXian', '绝仙剑', 'orange', 11, { kind: 'sword', chance: 0.30, radius: 1.6, mul: 1.0 }, '造成伤害概率触发诛仙剑阵'),
+  WP('luXian', '戮仙剑', 'orange', 12, { kind: 'execute', chance: 0.25, threshold: 0.35 }, '概率斩杀残血敌人（Boss 改受额外伤害）'),
+  WP('xianXian', '陷仙剑', 'orange', 12, { kind: 'sword', chance: 0.35, radius: 1.6, mul: 1.0 }, '造成伤害概率触发诛仙剑阵'),
+  WP('taiChu', '太初神矛', 'orange', 11, { kind: 'pierce', crit: 0.25, critMul: 2 }, '无视护甲，概率暴击'),
+  WP('zhenYue', '镇岳神杖', 'orange', 10, { kind: 'stun', chance: 0.30, dur: 1.0, splash: 1.0 }, '攻击概率眩晕并震伤周围敌人'),
+  WP('leiZe', '雷泽神弓', 'orange', 11, { kind: 'chain', chance: 0.30, n: 3, mul: 0.75 }, '概率引动连锁雷击'),
+  WP('ruYi', '如意金箍棒', 'orange', 12, { kind: 'spin', chance: 0.20, radius: 1.5, hits: 2, mul: 0.8, stun: 0.5 }, '攻击概率卷起棍风，范围伤害并眩晕')
+];
+var WEAPONS = {};
+for (var wi = 0; wi < WEAPON_LIST.length; wi++) WEAPONS[WEAPON_LIST[wi].id] = WEAPON_LIST[wi];
+var ARMORY_PAGE_SIZE = 12;
+
+/* ---------------- 道具 ---------------- */
+var ITEMS = {
+  qianKunDai:  { id: 'qianKunDai', name: '乾坤袋', type: 'active', cd: 8, color: '#d98a16', glyph: '袋', desc: '收取场上所有掉落的桃（冷却 8 秒）' },
+  sanMei:      { id: 'sanMei', name: '三昧真火', type: 'active', cd: 25, color: '#d9542a', glyph: '火', desc: '灼烧全场敌人：最大生命 25% + 40 伤害（冷却 25 秒）' },
+  gongSu:      { id: 'gongSu', name: '攻速符', type: 'active', cd: 30, color: '#c47a2a', glyph: '速', desc: '8 秒内全塔攻速 +50%（冷却 30 秒）' },
+  huanHunJing: { id: 'huanHunJing', name: '幻魂镜', type: 'active', cd: 30, color: '#8a5cc4', glyph: '镜', desc: '复制场上一座字塔的 1 张 Lv1 字到卷轴（冷却 30 秒）' },
+  buYuan:      { id: 'buYuan', name: '补元丹', type: 'consumed', color: '#c0392b', glyph: '丹', desc: '基地回复 3 点生命' },
+  shangGu:     { id: 'shangGu', name: '上古令', type: 'consumed', color: '#7a4fbf', glyph: '令', desc: '下一次召唤必出神将字' },
+  guanDing:    { id: 'guanDing', name: '灌顶符', type: 'consumed', color: '#c98a2a', glyph: '符', desc: '立即将一座字塔提升 1 级' },
+  zhenZhai:    { id: 'zhenZhai', name: '镇宅牌', type: 'passive', color: '#4a7a9a', glyph: '牌', desc: '每波首次漏怪不扣血' },
+  huanHun:     { id: 'huanHun', name: '还魂丹', type: 'passive', color: '#b03a3a', glyph: '魂', desc: '本局首次生命归零时复活并回复 5 点生命' },
+  chanZi:      { id: 'chanZi', name: '铲子', type: 'passive', color: '#8a6a3f', glyph: '铲', desc: '激活后点字塔将其铲除并返还少量桃' },
+  taoItem:     { id: 'taoItem', name: '桃', type: 'passive', color: '#e06a8a', glyph: '桃', desc: '每波开始额外获得 1 桃' }
+};
+var WHEEL_ITEMS = ['sanMei', 'shangGu', 'gongSu', 'buYuan', 'huanHunJing', 'zhenZhai', 'huanHun', 'guanDing'];
+var INIT_ACTIVES = ['qianKunDai'];
+var INIT_PASSIVES = ['chanZi', 'taoItem'];
+
+/* ---------------- 敌人 ---------------- */
+var ENEMIES = {
+  hou:  { name: '猴', char: '猴', hp: 30, speed: 1.1, armor: 0, bite: 1, drop: 1, color: '#8a4a2a', size: 0.62 },
+  yao:  { name: '妖', char: '妖', hp: 55, speed: 0.8, armor: 0, bite: 1, drop: 1, color: '#3a6b3a', size: 0.66 },
+  guai: { name: '怪', char: '怪', hp: 40, speed: 1.9, armor: 0, bite: 1, drop: 1, color: '#3a5c8a', size: 0.62 },
+  mo:   { name: '魔', char: '魔', hp: 140, speed: 0.55, armor: 6, bite: 2, drop: 2, color: '#5b2a6e', size: 0.74 },
+  tu:   { name: '兔', char: '兔', hp: 70, speed: 1.0, armor: 2, bite: 1, drop: 2, color: '#b06a2a', size: 0.66 },
+  niu:  { name: '牛魔王', char: '牛', hp: 900, speed: 0.4, armor: 10, bite: 5, drop: 10, color: '#7a1f1f', size: 0.9, boss: true },
+  liu:  { name: '六耳猕猴', char: '六', hp: 800, speed: 0.55, armor: 6, bite: 5, drop: 10, color: '#7a3f1f', size: 0.9, boss: true },
+  nian: { name: '年兽', char: '年', hp: 1200, speed: 0.45, armor: 8, bite: 10, drop: 15, color: '#8a1f3a', size: 0.95, boss: true }
+};
+
+/* ---------------- 关卡 ---------------- */
+function G(t, n, gap, delay, path){ return { t: t, n: n, gap: gap, delay: delay || 0, path: path || 0 }; }
+function mkMap(grid, paths, stones, extra){
+  var m = { grid: grid, paths: paths, stones: stones || [] };
+  if (extra) for (var k in extra) m[k] = extra[k];
+  return m;
+}
+
+var STAGES = [
+  {
+    id: 's1', name: '花果山', theme: 'huaguo', color: '#6a9a4a', badge: '山', waves: 10, hp: 10, startPeach: 24, hpGrow: 0.12,
+    coins: 60, weapon: 'qingFeng', desc: '教学 · 单路：召唤、放置、合成悟空',
+    grid: [
+      'BBBBBBBBBB',
+      'BBBBBBBBBB',
+      'BBBBBBBBBB',
+      'BBBBBBBBBB',
+      'BBBBBBBBBB',
+      'WWWWWWWWWW',
+      'BBBBBBBBBB',
+      'BBBBBBBBBB',
+      'BBBBBBBBBB',
+      'BBBBBBBBBB',
+      'BBBBBBBBBB',
+      'BBBBBBBBBB'
+    ],
+    paths: [[[0, 1], [8, 1], [8, 4], [1, 4], [1, 7], [8, 7], [8, 10], [9, 10]]],
+    stones: [[4, 2], [5, 2], [3, 6], [6, 6], [4, 9], [5, 9]],
+    preplaced: [{ tok: 'tao', c: 0, r: 0 }, { tok: 'tao', c: 1, r: 0 }],
+    startHand: ['qiang'],
+    waveDef: [
+      [G('hou', 4, 1.2)],
+      [G('hou', 6, 1.0)],
+      [G('hou', 5, 0.9), G('yao', 2, 1.4, 5.5)],
+      [G('yao', 5, 1.2), G('hou', 4, 0.8, 6)],
+      [G('hou', 8, 0.7), G('yao', 4, 1.2, 6)],
+      [G('yao', 7, 1.0), G('guai', 3, 1.0, 7)],
+      [G('guai', 6, 0.8), G('yao', 5, 1.1, 5)],
+      [G('yao', 8, 0.9), G('mo', 2, 2.0, 6)],
+      [G('mo', 4, 1.6), G('guai', 8, 0.7, 4)],
+      [G('mo', 4, 1.4), G('yao', 8, 0.8, 4), G('hou', 8, 0.5, 8)]
+    ]
+  },
+  {
+    id: 's2', name: '流沙河', theme: 'liusha', color: '#4a8a9a', badge: '河', waves: 10, hp: 10, startPeach: 36, hpGrow: 0.10,
+    coins: 80, weapon: 'hongYing', desc: '双路 · 甲壳：左右两路汇入同一根灵桃树',
+    grid: [
+      'BBBBBBBBBB',
+      'BBBBBBBBBB',
+      'BBBBBBBBBB',
+      'BBBBBBBBBB',
+      'BBBBBBBBBB',
+      'WWWWWWWWWW',
+      'BBBBBBBBBB',
+      'BBBBBBBBBB',
+      'BBBBBBBBBB',
+      'BBBBBBBBBB',
+      'BBBBBBBBBB',
+      'BBBBBBBBBB'
+    ],
+    paths: [
+      [[0, 1], [4, 1], [4, 3], [9, 3], [9, 9]],
+      [[0, 7], [0, 10], [8, 10], [8, 8], [5, 8], [5, 9], [9, 9]]
+    ],
+    stones: [[2, 2], [6, 4], [2, 6], [6, 6], [7, 4], [1, 4]],
+    preplaced: [{ tok: 'tao', c: 0, r: 0 }, { tok: 'qiang', c: 2, r: 0 }],
+    startHand: ['qiang'],
+    waveDef: [
+      [G('hou', 3, 1.4, 0, 0)],
+      [G('hou', 3, 1.2, 0, 0), G('hou', 3, 1.2, 2, 1)],
+      [G('yao', 3, 1.3, 0, 0), G('guai', 3, 1.0, 2, 1)],
+      [G('yao', 3, 1.3, 0, 0), G('hou', 4, 0.9, 4, 1)],
+      [G('guai', 4, 1.0, 0, 0), G('yao', 4, 1.2, 3, 1)],
+      [G('yao', 6, 1.0, 0, 0), G('mo', 2, 2.0, 5, 1)],
+      [G('mo', 3, 1.5, 0, 0), G('guai', 6, 0.8, 2, 1)],
+      [G('yao', 7, 0.9, 0, 0), G('yao', 5, 1.0, 4, 1)],
+      [G('mo', 3, 1.6, 0, 0), G('guai', 6, 0.8, 2, 1)],
+      [G('mo', 2, 1.6, 0, 0), G('yao', 6, 0.9, 3, 1), G('guai', 4, 0.8, 8, 0)]
+    ]
+  },
+  {
+    id: 's3', name: '火焰山', theme: 'huoyan', color: '#c0562a', badge: '焰', waves: 12, hp: 10, startPeach: 32, hpGrow: 0.12,
+    coins: 100, weapon: 'wuGou', desc: '长路 · Boss：45 格长螺旋，牛魔王压阵',
+    grid: [
+      'BBBBBBBBBB', 'BBBBBBBBBB', 'BBBBBBBBBB', 'BBBBBBBBBB', 'BBBBBBBBBB', 'BBBBBBBBBB',
+      'BBBBBBBBBB', 'BBBBBBBBBB', 'BBBBBBBBBB', 'BBBBBBBBBB', 'BBBBBBBBBB', 'BBBBBBBBBB'
+    ],
+    paths: [[[0, 1], [9, 1], [9, 4], [1, 4], [1, 7], [9, 7], [9, 10], [0, 10]]],
+    stones: [[4, 2], [6, 2], [7, 3], [3, 6], [6, 5], [3, 9], [5, 9], [0, 0]],
+    preplaced: [{ tok: 'tao', c: 1, r: 0 }, { tok: 'tao', c: 0, r: 11 }],
+    startHand: ['qiang'],
+    waveDef: [
+      [G('hou', 5, 1.0)],
+      [G('hou', 5, 0.9), G('yao', 3, 1.3, 2)],
+      [G('yao', 5, 1.1), G('guai', 4, 0.8, 4)],
+      [G('guai', 7, 0.8), G('yao', 4, 1.1, 3)],
+      [G('yao', 6, 1.0), G('mo', 2, 1.8, 4)],
+      [G('guai', 8, 0.7), G('mo', 2, 1.8, 3)],
+      [G('yao', 8, 0.9), G('guai', 6, 0.8, 4)],
+      [G('mo', 4, 1.5), G('hou', 8, 0.6, 3)],
+      [G('yao', 10, 0.8), G('mo', 3, 1.6, 5)],
+      [G('guai', 10, 0.6), G('mo', 4, 1.5, 3)],
+      [G('mo', 5, 1.4), G('yao', 8, 0.8, 4), G('tu', 4, 1.0, 3)],
+      [G('mo', 4, 1.5), G('yao', 6, 0.9, 4), G('niu', 1, 3, 6)]
+    ]
+  },
+  {
+    id: 's4', name: '蟠桃园', theme: 'pantao', color: '#d0708a', badge: '桃', waves: 12, hp: 10, startPeach: 32, hpGrow: 0.12,
+    coins: 120, weapon: 'moYe', desc: '多弯道 · 障碍：福字石密集，六耳猕猴现身',
+    grid: [
+      'BBBBBBBBBB', 'BBBBBBBBBB', 'BBBBBBBBBB', 'BBBBBBBBBB', 'BBBBBBBBBB', 'BBBBBBBBBB',
+      'BBBBBBBBBB', 'BBBBBBBBBB', 'BBBBBBBBBB', 'BBBBBBBBBB', 'BBBBBBBBBB', 'BBBBBBBBBB'
+    ],
+    paths: [[[0, 1], [6, 1], [6, 4], [2, 4], [2, 8], [7, 8], [7, 10], [9, 10]]],
+    stones: [[4, 2], [8, 2], [0, 4], [8, 5], [4, 6], [6, 6], [0, 9], [4, 10]],
+    preplaced: [{ tok: 'tao', c: 0, r: 0 }, { tok: 'tao', c: 1, r: 0 }],
+    startHand: ['qiang'],
+    waveDef: [
+      [G('hou', 6, 0.9)],
+      [G('yao', 4, 1.2), G('guai', 4, 0.8, 3)],
+      [G('yao', 6, 1.0)],
+      [G('guai', 8, 0.7), G('yao', 4, 1.1, 4)],
+      [G('yao', 6, 1.0), G('mo', 2, 1.8, 4)],
+      [G('mo', 3, 1.6), G('guai', 8, 0.7, 3)],
+      [G('yao', 8, 0.9), G('tu', 4, 1.0, 4)],
+      [G('mo', 4, 1.5), G('hou', 10, 0.5, 3)],
+      [G('tu', 6, 0.9), G('mo', 3, 1.6, 4)],
+      [G('yao', 10, 0.8), G('mo', 4, 1.5, 4)],
+      [G('mo', 5, 1.3), G('guai', 10, 0.6, 4)],
+      [G('tu', 6, 0.9), G('mo', 4, 1.5, 5), G('liu', 1, 3, 7)]
+    ]
+  },
+  {
+    id: 's5', name: '元旦灯集', theme: 'yuandan', color: '#d0503a', badge: '灯', waves: 14, hp: 10, startPeach: 36, hpGrow: 0.12,
+    coins: 150, weapon: 'ruYi', desc: '年味主题 · 终局：灯笼兔子与年兽守岁',
+    grid: [
+      'BBBBBBBBBB', 'BBBBBBBBBB', 'BBBBBBBBBB', 'BBBBBBBBBB', 'BBBBBBBBBB', 'BBBBBBBBBB',
+      'BBBBBBBBBB', 'WWWWWWWWWW', 'BBBBBBBBBB', 'BBBBBBBBBB', 'BBBBBBBBBB', 'BBBBBBBBBB'
+    ],
+    paths: [[[0, 1], [9, 1], [9, 3], [4, 3], [4, 6], [8, 6], [8, 9], [0, 9]]],
+    stones: [[2, 2], [5, 2], [7, 2], [2, 5], [6, 5], [2, 10], [5, 10], [7, 10]],
+    preplaced: [{ tok: 'tao', c: 0, r: 0 }, { tok: 'tao', c: 1, r: 0 }],
+    startHand: ['qiang'],
+    waveDef: [
+      [G('hou', 6, 0.9)],
+      [G('tu', 4, 1.1), G('hou', 4, 0.8, 3)],
+      [G('yao', 6, 1.0)],
+      [G('tu', 6, 0.9), G('guai', 4, 0.8, 4)],
+      [G('yao', 6, 1.0), G('mo', 2, 1.8, 4)],
+      [G('tu', 6, 0.9), G('mo', 2, 1.8, 3)],
+      [G('guai', 10, 0.6), G('tu', 4, 1.0, 3)],
+      [G('mo', 4, 1.5), G('yao', 8, 0.8, 4)],
+      [G('tu', 8, 0.8), G('mo', 3, 1.6, 4)],
+      [G('yao', 10, 0.8), G('guai', 8, 0.6, 4)],
+      [G('mo', 5, 1.3), G('tu', 6, 0.9, 3)],
+      [G('mo', 4, 1.5), G('tu', 6, 0.9, 4), G('nian', 1, 3, 6)],
+      [G('mo', 5, 1.3), G('yao', 8, 0.8, 3), G('tu', 5, 0.9, 5)],
+      [G('tu', 8, 0.8, 0), G('mo', 4, 1.4, 4), G('nian', 1, 3, 7)]
+    ]
+  }
+];
+var STAGE_BY_ID = {};
+for (var si = 0; si < STAGES.length; si++) STAGE_BY_ID[STAGES[si].id] = STAGES[si];
+
+/* 娱乐模式地图与波次 */
+var SURROUND_STAGE = {
+  id: 'surround', name: '我被妖怪包围了', theme: 'surround',
+  grid: [
+    'BBBBBBBBBB', 'BBBBBBBBBB', 'BBBBBBBBBB', 'BBBBBBBBBB', 'BBBBBBBBBB', 'BBBBBBBBBB',
+    'BBBBBBBBBB', 'BBBBBBBBBB', 'BBBBBBBBBB', 'BBBBBBBBBB', 'BBBBBBBBBB', 'BBBBBBBBBB'
+  ],
+  paths: [
+    [[4, 0], [4, 1], [1, 1], [1, 3], [4, 3], [4, 5]],
+    [[0, 4], [0, 9], [2, 9], [2, 7], [3, 7], [3, 5], [4, 5]],
+    [[9, 0], [9, 6], [6, 6], [6, 5], [4, 5]],
+    [[4, 11], [4, 10], [8, 10], [8, 8], [4, 8], [4, 5]]
+  ],
+  stones: [[1, 8], [8, 1], [6, 3], [3, 9], [1, 6], [8, 4]],
+  preplaced: [{ tok: 'tao', c: 0, r: 0 }, { tok: 'tao', c: 9, r: 11 }],
+  startHand: ['qiang'],
+  waveDef: [
+    [G('hou', 2, 1.4, 0, 0), G('hou', 2, 1.4, 0, 3)],
+    [G('hou', 3, 1.2, 0, 1), G('hou', 3, 1.2, 2, 2)],
+    [G('yao', 3, 1.4, 0, 0), G('hou', 3, 1.2, 2, 3)],
+    [G('hou', 4, 1.1, 0, 1), G('yao', 3, 1.4, 2, 2)],
+    [G('yao', 4, 1.2, 0, 0), G('yao', 4, 1.2, 2, 3)],
+    [G('yao', 3, 1.3, 0, 1), G('guai', 2, 1.4, 2, 2)],
+    [G('yao', 4, 1.2, 0, 0), G('yao', 4, 1.2, 2, 2)],
+    [G('hou', 5, 1.0, 0, 1), G('yao', 4, 1.2, 2, 3)],
+    [G('mo', 1, 2.0, 0, 0), G('mo', 1, 2.0, 0, 2), G('yao', 4, 1.2, 2, 1)],
+    [G('mo', 2, 2.0, 0, 0), G('mo', 1, 2.0, 0, 3), G('yao', 4, 1.1, 2, 2)]
+  ]
+};
+var COOP_WAVES = [
+  [G('hou', 5, 1.0, 0, 0), G('hou', 4, 1.0, 2, 1)],
+  [G('yao', 4, 1.2, 0, 0), G('yao', 4, 1.2, 2, 1)],
+  [G('guai', 5, 0.8, 0, 0), G('hou', 5, 0.8, 2, 1)],
+  [G('yao', 5, 1.1, 0, 0), G('guai', 5, 0.8, 3, 1)],
+  [G('mo', 2, 1.8, 0, 0), G('yao', 5, 1.0, 3, 1)],
+  [G('guai', 8, 0.7, 0, 0), G('mo', 2, 1.8, 3, 1)],
+  [G('mo', 3, 1.6, 0, 0), G('yao', 6, 0.9, 3, 1)],
+  [G('yao', 8, 0.8, 0, 0), G('guai', 8, 0.7, 3, 1)],
+  [G('mo', 4, 1.5, 0, 0), G('tu', 4, 1.0, 3, 1)],
+  [G('mo', 4, 1.4, 0, 0), G('yao', 8, 0.8, 2, 1)],
+  [G('guai', 10, 0.6, 0, 0), G('mo', 4, 1.4, 3, 1)],
+  [G('mo', 4, 1.4, 0, 0), G('yao', 8, 0.8, 3, 1), G('liu', 1, 3, 6, 1)]
+];
+var FUN_DEFS = {
+  surround: { id: 'surround', name: '我被妖怪包围了', days: [1, 4, 7], desc: '四面合围，守住中央禅院 10 波', waves: 10, hp: 10, startPeach: 40, hpGrow: 0.07, map: SURROUND_STAGE, coins: 80 },
+  endless:  { id: 'endless', name: '无尽怪潮', days: [2, 5, 7], desc: '怪潮无穷无尽，每波血量 ×1.12，看你能守多少波', waves: Infinity, hp: 10, startPeach: 30, hpGrow: 0.12, map: STAGES[0], coins: 0 },
+  coop:     { id: 'coop', name: '合作守禅关', days: [3, 6, 7], desc: '与 AI 队友并肩守禅关 12 波（队友会定时自动放字）', waves: 12, hp: 12, startPeach: 30, hpGrow: 0.12, map: STAGES[1], coins: 100 }
+};
+var FUN_IDS = ['surround', 'endless', 'coop'];
+function funOpen(mode, dateStr){ var d = FUN_DEFS[mode]; return !!d && d.days.indexOf(weekdayOf(dateStr || todayStr())) >= 0; }
+
+/* ---------------- 本局随机概率表（整数万分比，合计 10000） ---------------- */
+function rollDist(rng){
+  var g = randInt(rng, 1500, 2000);
+  var keys = ['qiang', 'gun', 'gong', 'ying', 'tao'];
+  var rawW = {}, sum = 0, i, k;
+  for (i = 0; i < 4; i++){ rawW[keys[i]] = randInt(rng, 1500, 2400); sum += rawW[keys[i]]; }
+  rawW.tao = randInt(rng, 350, 900); sum += rawW.tao;
+  var remain = 10000 - g, used = 0, ord = {};
+  for (i = 0; i < keys.length; i++){
+    k = keys[i];
+    if (i < keys.length - 1){ ord[k] = Math.round(rawW[k] * remain / sum); used += ord[k]; }
+    else ord[k] = remain - used;
+  }
+  // 神将字内部随机权重
+  var chars = GEN_CHARS.slice();
+  var mult = [], msum = 0;
+  for (i = 0; i < chars.length; i++){ var mv = randInt(rng, 1, 3); mult.push(mv); msum += mv; }
+  var genChars = {}, gused = 0;
+  for (i = 0; i < chars.length; i++){
+    if (i < chars.length - 1){ genChars[chars[i]] = Math.round(g * mult[i] / msum); gused += genChars[chars[i]]; }
+    else genChars[chars[i]] = g - gused;
+  }
+  if (genChars[chars[chars.length - 1]] < 0){ genChars[chars[chars.length - 1]] = 0; }
+  return { ord: ord, genTotal: g, genChars: genChars, mult: mult };
+}
+function rollGenChar(m){
+  var r = m.rng() * m.dist.genTotal, acc = 0;
+  for (var i = 0; i < GEN_CHARS.length; i++){
+    var ch = GEN_CHARS[i];
+    acc += m.dist.genChars[ch];
+    if (r < acc) return ch;
+  }
+  return GEN_CHARS[GEN_CHARS.length - 1];
+}
+function rollChar(m){
+  if (m.flags.guaranteeGen){ m.flags.guaranteeGen = false; return rollGenChar(m); }
+  var r = m.rng() * 10000, acc = 0;
+  for (var i = 0; i < ORD_IDS.length; i++){
+    var k = ORD_IDS[i];
+    acc += m.dist.ord[k];
+    if (r < acc) return k;
+  }
+  return rollGenChar(m);
+}
+
+/* ---------------- 地图 ---------------- */
+function expandPath(wps){
+  var cells = [], i;
+  for (i = 0; i < wps.length - 1; i++){
+    var c0 = wps[i][0], r0 = wps[i][1], c1 = wps[i + 1][0], r1 = wps[i + 1][1];
+    var dc = Math.sign(c1 - c0), dr = Math.sign(r1 - r0);
+    if (dc !== 0 && dr !== 0) throw new Error('path segment not orthogonal');
+    var c = c0, r = r0;
+    if (cells.length === 0) cells.push([c, r]);
+    var guard = 0;
+    while ((c !== c1 || r !== r1) && guard++ < 200){ c += dc; r += dr; cells.push([c, r]); }
+  }
+  return cells;
+}
+function buildMap(def){
+  var grid = [], r, c;
+  for (r = 0; r < ROWS; r++){
+    var row = [], s = (def.grid && def.grid[r]) || 'BBBBBBBBBB';
+    for (c = 0; c < COLS; c++){
+      var ch = s[c] || 'B';
+      row.push({ t: ch === 'W' ? 'W' : 'B', stone: null, bridge: false });
+    }
+    grid.push(row);
+  }
+  var paths = (def.paths || []).map(function(wp){
+    var cells = expandPath(wp);
+    for (var i = 0; i < cells.length; i++){
+      var cc = cells[i][0], rr = cells[i][1];
+      if (cc < 0 || cc >= COLS || rr < 0 || rr >= ROWS) throw new Error('path out of bounds');
+      var cell = grid[rr][cc];
+      if (cell.t === 'W') cell.bridge = true;
+      cell.t = 'P';
+    }
+    var pts = cells.map(function(cr){ return { x: cr[0] + 0.5, y: cr[1] + 0.5 }; });
+    return { cells: cells, pts: pts, total: cells.length - 1 };
+  });
+  (def.stones || []).forEach(function(cr){
+    var cc = cr[0], rr = cr[1];
+    if (rr < 0 || rr >= ROWS || cc < 0 || cc >= COLS) return;
+    var cell = grid[rr][cc];
+    if (cell.t !== 'B') return;
+    cell.t = 'S';
+    cell.stone = { hp: 32, max: 32, reward: 3 };
+  });
+  var baseCell = paths.length ? paths[0].cells[paths[0].cells.length - 1] : [0, 0];
+  return { grid: grid, paths: paths, baseCell: baseCell };
+}
+function pathPos(path, d){
+  d = clamp(d, 0, path.total);
+  if (path.total <= 0) return { x: path.pts[0].x, y: path.pts[0].y };
+  var i = Math.min(Math.floor(d), path.total - 1);
+  var f = d - i, a = path.pts[i], b = path.pts[i + 1];
+  return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f };
+}
+
+/* ---------------- 对局创建 ---------------- */
+function runSpec(mode, stageId){
+  if (mode === 'stage'){
+    var st = STAGE_BY_ID[stageId] || STAGES[0];
+    return { mode: 'stage', id: st.id, name: st.name, theme: st.theme, map: st, wavesTotal: st.waves, hp: st.hp, startPeach: st.startPeach, hpGrow: st.hpGrow || 0.14 };
+  }
+  var fd = FUN_DEFS[mode] || FUN_DEFS.endless;
+  return { mode: fd.id, id: fd.id, name: fd.name, theme: (fd.map && fd.map.theme) || 'fun', map: fd.map, wavesTotal: fd.waves, hp: fd.hp, startPeach: fd.startPeach, hpGrow: fd.hpGrow || 0.14 };
+}
+function addFx(m, k, props){
+  var o = { k: k, ttl: 0.4 };
+  if (props) for (var p in props) o[p] = props[p];
+  m.fx.push(o);
+  if (m.fx.length > 90) m.fx.splice(0, m.fx.length - 90);
+  return o;
+}
+function mergeFx(m, tw){ addFx(m, 'merge', { x: tw.c + 0.5, y: tw.r + 0.5, ttl: 0.45 }); }
+
+function createRun(opts){
+  opts = opts || {};
+  var spec = runSpec(opts.mode || 'stage', opts.stageId);
+  var seed = opts.seed == null ? (hashStr(spec.id + ':' + (opts.date || todayStr())) % 1000000) : (opts.seed >>> 0);
+  if (!seed) seed = 1;
+  var rng = mulberry32(seed);
+  var dist = rollDist(rng);
+  var map = buildMap(spec.map);
+  var m = {
+    mode: spec.mode, id: spec.id, name: spec.name, theme: spec.theme, seed: seed,
+    rng: rng, dist: dist,
+    grid: map.grid, paths: map.paths, baseCell: map.baseCell,
+    waveDef: spec.map.waveDef || [],
+    wavesTotal: spec.wavesTotal, hpGrow: spec.hpGrow,
+    wave: 0, inWave: false, prepLeft: FIRST_PREP, waveTime: 0, queue: [], queueIdx: 0, waveMul: 1,
+    peach: spec.startPeach, baseHp: spec.hp, baseMax: spec.hp,
+    hand: [], towers: [], enemies: [], drops: [], fx: [],
+    nextId: 1, time: 0, buffs: { speedT: 0 }, cds: {},
+    items: {
+      actives: opts.items && opts.items.actives ? opts.items.actives.slice() : INIT_ACTIVES.slice(),
+      passives: opts.items && opts.items.passives ? opts.items.passives.slice() : INIT_PASSIVES.slice(),
+      consumables: opts.items && opts.items.consumables ? Object.assign({}, opts.items.consumables) : {}
+    },
+    equip: Object.assign({}, opts.equip || {}),
+    flags: { guaranteeGen: false, reviveUsed: false, shieldWave: false },
+    lib: {}, genSeen: {},
+    stats: { kills: 0, peachEarned: 0, summons: 0 },
+    aiTimer: 3,
+    over: null, god: !!opts.god
+  };
+  for (var i = 0; i < GENERALS.length; i++){ var g = GENERALS[i]; if (!WEAPONS[m.equip[g.id]]) m.equip[g.id] = g.weapon; }
+  if (spec.map.preplaced) for (var p = 0; p < spec.map.preplaced.length; p++){ var pp = spec.map.preplaced[p]; placeTowerRaw(m, pp.tok, pp.c, pp.r, pp.lv || 1); }
+  if (spec.map.startHand) for (var h = 0; h < spec.map.startHand.length; h++) m.hand.push(spec.map.startHand[h]);
+  return m;
+}
+function wavesFor(m, n){
+  if (m.mode === 'endless') return endlessWave(m, n);
+  if (m.mode === 'surround') return SURROUND_STAGE.waveDef[n - 1] || [];
+  if (m.mode === 'coop') return COOP_WAVES[n - 1] || [];
+  return m.waveDef[n - 1] || [];
+}
+function endlessWave(m, n){
+  var total = Math.round(4 + 1.1 * n);
+  var pool = ['hou'];
+  if (n >= 2) pool.push('yao');
+  if (n >= 3) pool.push('guai');
+  if (n >= 5) pool.push('mo');
+  if (n >= 7) pool.push('tu');
+  var weights = { hou: 3, yao: 2.2, guai: 1.6, mo: 1.2, tu: 1.2 };
+  var wsum = 0, i;
+  for (i = 0; i < pool.length; i++) wsum += weights[pool[i]];
+  var groups = [], used = 0;
+  for (i = 0; i < pool.length; i++){
+    var t = pool[i], cnt;
+    if (i === pool.length - 1) cnt = Math.max(0, total - used);
+    else cnt = Math.max(1, Math.round(total * weights[t] / wsum));
+    used += cnt;
+    if (cnt > 0) groups.push(G(t, cnt, Math.max(0.35, 1.0 - n * 0.02), i === 0 ? 0 : 1.5));
+  }
+  if (n % 5 === 0){
+    var boss = ['niu', 'liu', 'nian'][Math.floor(n / 5 - 1) % 3];
+    groups.push(G(boss, Math.floor(n / 10) + 1, 3, 2));
+  }
+  return groups;
+}
+
+/* ---------------- 波次 ---------------- */
+function startWave(m){
+  if (m.over || m.inWave) return;
+  if (m.wavesTotal !== Infinity && m.wave >= m.wavesTotal) return;
+  m.wave++;
+  m.inWave = true; m.waveTime = 0; m.queue = []; m.queueIdx = 0;
+  m.waveMul = m.mode === 'endless' ? Math.pow(1.12, m.wave - 1) : 1 + m.hpGrow * (m.wave - 1);
+  var groups = wavesFor(m, m.wave), i, j;
+  for (i = 0; i < groups.length; i++){
+    var g = groups[i], delay = g.delay || 0, gap = g.gap || 1;
+    for (j = 0; j < g.n; j++) m.queue.push({ t: delay + j * gap, type: g.t, path: g.path || 0 });
+  }
+  m.queue.sort(function(a, b){ return a.t - b.t; });
+  // 每波开始：王母 + 被动「桃」
+  var bonus = 0;
+  for (i = 0; i < m.towers.length; i++){ var tw = m.towers[i]; if (tw.kind === 'gen' && tw.key === 'wangmu') bonus += GENERALS_BY_ID.wangmu.skill.perWave; }
+  if (m.items.passives.indexOf('taoItem') >= 0) bonus += 1;
+  if (bonus > 0){
+    m.peach += bonus; m.stats.peachEarned += bonus;
+    addFx(m, 'gain', { x: m.baseCell[0] + 0.5, y: m.baseCell[1] + 0.2, text: '+' + bonus, ttl: 1.1, color: '#e06a3a', size: 0.6 });
+  }
+  if (m.items.passives.indexOf('zhenZhai') >= 0) m.flags.shieldWave = true;
+}
+function startNextWave(m){
+  if (m.over) return { ok: false, msg: '对局已结束' };
+  if (m.inWave) return { ok: false, msg: '本波还在进行中' };
+  startWave(m);
+  return { ok: true };
+}
+function waveClear(m){
+  if (m.over || m.baseHp <= 0) return;
+  m.inWave = false;
+  var bonus = 5 + 2 * m.wave;
+  m.peach += bonus; m.stats.peachEarned += bonus;
+  addFx(m, 'text', { x: COLS / 2, y: ROWS / 2, text: '第 ' + m.wave + ' 波清除  +' + bonus + ' 桃', color: '#3a7a3a', ttl: 1.5, size: 0.62 });
+  if (m.wavesTotal !== Infinity && m.wave >= m.wavesTotal){ finishRun(m, true); return; }
+  m.prepLeft = PREP_TIME;
+}
+function scoreOfRun(m){
+  return m.wave * 100 + Math.max(0, m.baseHp) * 40 + m.stats.kills * 5 + m.stats.peachEarned;
+}
+function finishRun(m, win){
+  if (m.over) return;
+  var ratio = m.baseMax > 0 ? m.baseHp / m.baseMax : 0;
+  var stars = win ? (ratio >= 0.8 ? 3 : ratio >= 0.5 ? 2 : 1) : 0;
+  var score = scoreOfRun(m);
+  m.over = { win: !!win, stars: stars, wave: m.wave, wavesTotal: m.wavesTotal, hp: m.baseHp, maxHp: m.baseMax, kills: m.stats.kills, peaches: m.stats.peachEarned, summons: m.stats.summons, time: Math.round(m.time), score: score };
+}
+
+/* ---------------- 敌人 ---------------- */
+function spawnEnemy(m, type, pathIdx, mul){
+  var def = ENEMIES[type];
+  if (!def) return null;
+  pathIdx = clamp(pathIdx | 0, 0, m.paths.length - 1);
+  var p = m.paths[pathIdx];
+  var hp = Math.max(1, Math.round(def.hp * (mul || 1)));
+  var e = { id: m.nextId++, type: type, def: def, hp: hp, maxHp: hp, armor: def.armor, speed: def.speed, bite: def.bite, drop: def.drop,
+    pathIdx: pathIdx, dist: 0, slowPct: 0, slowT: 0, stunT: 0, rootT: 0, x: p.pts[0].x, y: p.pts[0].y, boss: !!def.boss };
+  m.enemies.push(e);
+  return e;
+}
+function removeEnemy(m, e){ var i = m.enemies.indexOf(e); if (i >= 0) m.enemies.splice(i, 1); }
+function enemiesWithin(m, x, y, r){
+  var out = [];
+  for (var i = 0; i < m.enemies.length; i++){
+    var e = m.enemies[i];
+    if (e.hp > 0 && Math.hypot(e.x - x, e.y - y) <= r) out.push(e);
+  }
+  return out;
+}
+function applySlow(m, e, pct, dur){
+  if (!e || e.hp <= 0) return;
+  if (pct >= (e.slowT > 0 ? e.slowPct : 0)) e.slowPct = pct;
+  e.slowT = Math.max(e.slowT, dur);
+}
+function applyStun(m, e, dur){
+  if (!e || e.hp <= 0) return;
+  e.stunT = Math.max(e.stunT, e.boss ? dur * 0.5 : dur);
+}
+function applyRoot(m, e, dur){
+  if (!e || e.hp <= 0) return;
+  e.rootT = Math.max(e.rootT, e.boss ? dur * 0.5 : dur);
+}
+function hurtEnemy(m, e, raw, opts){
+  if (!e || e.hp <= 0) return 0;
+  opts = opts || {};
+  var dmg = raw;
+  if (!opts.pierce) dmg = Math.max(1, dmg - e.armor);
+  dmg = Math.max(1, Math.round(dmg));
+  e.hp -= dmg;
+  addFx(m, 'dmg', { x: e.x + (m.rng() - 0.5) * 0.35, y: e.y - 0.35, text: String(dmg), ttl: 0.55, color: opts.color || '#5a3d1e', size: 0.36 });
+  if (e.hp <= 0){ e.hp = 0; killEnemy(m, e, opts.tw); }
+  return dmg;
+}
+function killEnemy(m, e, tw){
+  if (!e) return;
+  removeEnemy(m, e);
+  m.stats.kills++;
+  m.drops.push({ x: e.x, y: e.y, amount: e.drop, ttl: 6 });
+  addFx(m, 'death', { x: e.x, y: e.y, ttl: 0.4, boss: !!e.boss });
+}
+function leakEnemy(m, e){
+  removeEnemy(m, e);
+  var bx = m.baseCell[0] + 0.5, by = m.baseCell[1] + 0.5;
+  if (m.flags.shieldWave){
+    m.flags.shieldWave = false;
+    addFx(m, 'text', { x: bx, y: by - 0.5, text: '镇宅牌挡下！', color: '#3f7fbf', ttl: 1.1, size: 0.5 });
+    return;
+  }
+  if (m.god) return;
+  m.baseHp -= e.bite;
+  addFx(m, 'leak', { x: bx, y: by - 0.5, text: '-' + e.bite, ttl: 1.0 });
+  if (m.baseHp < 0) m.baseHp = 0;
+}
+function collectDrop(m, i){
+  var d = m.drops[i];
+  if (!d) return 0;
+  m.drops.splice(i, 1);
+  m.peach += d.amount; m.stats.peachEarned += d.amount;
+  addFx(m, 'gain', { x: d.x, y: d.y - 0.2, text: '+' + d.amount, ttl: 0.8, color: '#e06a3a', size: 0.5 });
+  return d.amount;
+}
+function collectDrops(m){
+  var total = 0, n = 0;
+  while (m.drops.length){ total += collectDrop(m, m.drops.length - 1); n++; }
+  return { total: total, n: n };
+}
+
+/* ---------------- 字塔 ---------------- */
+function isOrdTok(tok){ return !!ORD_CHARS[tok]; }
+function isGenChar(tok){ return GEN_CHARS.indexOf(tok) >= 0; }
+function towerAt(m, c, r){ for (var i = 0; i < m.towers.length; i++) if (m.towers[i].c === c && m.towers[i].r === r) return m.towers[i]; return null; }
+function cellAt(m, c, r){ return (r >= 0 && r < ROWS && c >= 0 && c < COLS) ? m.grid[r][c] : null; }
+function weaponOf(m, genId){ return WEAPONS[m.equip[genId]] || WEAPONS[GENERALS_BY_ID[genId].weapon]; }
+function placeTowerRaw(m, tok, c, r, lv){
+  var tw = { id: m.nextId++, c: c, r: r, lv: lv || 1, cd: 0, skillCd: 0 };
+  if (isOrdTok(tok)){ tw.kind = 'ord'; tw.key = tok; if (tok === 'tao') tw.cd = ORD_CHARS.tao.period; }
+  else { tw.kind = 'genchar'; tw.key = tok; }
+  m.towers.push(tw);
+  return tw;
+}
+function removeTowerRaw(m, id){
+  for (var i = 0; i < m.towers.length; i++){ if (m.towers[i].id === id) return m.towers.splice(i, 1)[0]; }
+  return null;
+}
+function towerStats(m, tw){
+  if (tw.kind === 'genchar') return { dormant: true, range: 0, atk: 0, period: 1, spd: 0, dmgMul: 1 };
+  var base;
+  if (tw.kind === 'ord'){
+    var d = ORD_CHARS[tw.key], lv = tw.lv - 1;
+    base = { key: tw.key, kind: tw.key, range: d.range ? d.range[lv] : 0, atk: d.dmg ? d.dmg[lv] : 0, period: d.period || 1 };
+  } else {
+    var g = GENERALS_BY_ID[tw.key], w = weaponOf(m, tw.key);
+    base = { key: tw.key, kind: 'gen', range: g.range, atk: Math.round((g.atk + w.atk) * LV_MUL[tw.lv - 1]), period: g.period, weapon: w, skill: g.skill };
+    if (w.proc && w.proc.kind === 'spd') base.period = base.period / (1 + w.proc.pct);
+  }
+  var spd = 1, dmgMul = 1, cx = tw.c + 0.5, cy = tw.r + 0.5, i, o;
+  for (i = 0; i < m.towers.length; i++){
+    o = m.towers[i];
+    if (o === tw || o.kind !== 'ord' || o.key !== 'ying') continue;
+    var yd = ORD_CHARS.ying;
+    if (Math.hypot(cx - (o.c + 0.5), cy - (o.r + 0.5)) <= yd.range[o.lv - 1]) spd = Math.max(spd, 1 + yd.spdBuff[o.lv - 1]);
+  }
+  for (i = 0; i < m.towers.length; i++){
+    o = m.towers[i];
+    if (o === tw || o.kind !== 'gen' || o.key !== 'wangmu') continue;
+    var ws = GENERALS_BY_ID.wangmu.skill;
+    if (Math.hypot(cx - (o.c + 0.5), cy - (o.r + 0.5)) <= ws.radius + (o.lv - 1) * 0.2) dmgMul = Math.max(dmgMul, 1 + ws.dmgBuff);
+  }
+  if (m.buffs.speedT > 0) spd *= 1.5;
+  base.spd = spd; base.dmgMul = dmgMul;
+  base.atk = Math.round(base.atk * dmgMul);
+  return base;
+}
+function stoneInRange(m, x, y, r){
+  var best = null, bd = 1e9;
+  for (var rr = 0; rr < ROWS; rr++) for (var cc = 0; cc < COLS; cc++){
+    var cell = m.grid[rr][cc];
+    if (cell.t !== 'S' || !cell.stone) continue;
+    var d = Math.hypot(cc + 0.5 - x, rr + 0.5 - y);
+    if (d <= r && d < bd){ bd = d; best = { c: cc, r: rr }; }
+  }
+  return best;
+}
+function hitStone(m, c, r, dmg, tw){
+  var cell = m.grid[r][c];
+  if (!cell || cell.t !== 'S' || !cell.stone) return;
+  cell.stone.hp -= Math.max(1, Math.round(dmg));
+  addFx(m, 'dmg', { x: c + 0.5 + (m.rng() - 0.5) * 0.2, y: r + 0.25, text: String(Math.max(1, Math.round(dmg))), ttl: 0.5, color: '#8a8a8a', size: 0.32 });
+  if (cell.stone.hp <= 0){
+    var rw = cell.stone.reward;
+    cell.t = 'B'; cell.stone = null;
+    m.peach += rw; m.stats.peachEarned += rw;
+    addFx(m, 'gain', { x: c + 0.5, y: r + 0.3, text: '福石碎 +' + rw, ttl: 1.0, color: '#b8860b', size: 0.48 });
+  }
+}
+function applyWeaponProc(m, tw, tgt, st, p){
+  if (!p || !tgt || tgt.hp <= 0) return;
+  var atk = st.atk, rng = m.rng, near, e, i;
+  if (p.kind === 'crit'){
+    if (rng() < p.chance && tgt.hp > 0) hurtEnemy(m, tgt, Math.round(atk * (p.mul - 1)), { tw: tw, pierce: true, color: '#c0392b' });
+  } else if (p.kind === 'double'){
+    if (rng() < p.chance){ for (i = 1; i < p.hits; i++) if (tgt.hp > 0) hurtEnemy(m, tgt, Math.round(atk * p.mul), { tw: tw }); }
+  } else if (p.kind === 'splash'){
+    if (rng() < p.chance){
+      near = enemiesWithin(m, tgt.x, tgt.y, p.radius); var any = false;
+      for (i = 0; i < near.length; i++){ e = near[i]; if (e !== tgt && e.hp > 0){ hurtEnemy(m, e, Math.round(atk * p.mul), { tw: tw }); any = true; } }
+      if (any) addFx(m, 'aoe', { x: tgt.x, y: tgt.y, r: p.radius, color: '#c47a3a', ttl: 0.3 });
+    }
+  } else if (p.kind === 'stun'){
+    if (rng() < p.chance && tgt.hp > 0){
+      applyStun(m, tgt, p.dur);
+      if (p.splash){
+        near = enemiesWithin(m, tgt.x, tgt.y, p.splash);
+        for (i = 0; i < near.length; i++){ e = near[i]; if (e !== tgt && e.hp > 0) hurtEnemy(m, e, Math.round(atk * 0.4), { tw: tw }); }
+      }
+    }
+  } else if (p.kind === 'slow'){
+    if (rng() < p.chance && tgt.hp > 0) applySlow(m, tgt, p.pct, p.dur);
+  } else if (p.kind === 'chain'){
+    if (rng() < p.chance){
+      near = enemiesWithin(m, tgt.x, tgt.y, 1.9).filter(function(x){ return x !== tgt && x.hp > 0; }).slice(0, p.n);
+      for (i = 0; i < near.length; i++){
+        e = near[i];
+        hurtEnemy(m, e, Math.round(atk * p.mul), { tw: tw, pierce: true });
+        addFx(m, 'bolt', { x: e.x, y: e.y, r: 0.25, ttl: 0.25 });
+      }
+    }
+  } else if (p.kind === 'execute'){
+    if (rng() < p.chance && tgt.hp > 0){
+      if (!tgt.boss && tgt.hp / tgt.maxHp < p.threshold){ killEnemy(m, tgt, tw); }
+      else if (tgt.boss) hurtEnemy(m, tgt, Math.round(atk * 0.5), { tw: tw, pierce: true });
+    }
+  } else if (p.kind === 'sword'){
+    if (rng() < p.chance && tgt.hp > 0){
+      near = enemiesWithin(m, tgt.x, tgt.y, p.radius);
+      for (i = 0; i < near.length; i++){ e = near[i]; if (e.hp > 0) hurtEnemy(m, e, Math.round(atk * p.mul), { tw: tw, pierce: true, color: '#3f7fbf' }); }
+      addFx(m, 'sword', { x: tgt.x, y: tgt.y, r: p.radius, ttl: 0.45 });
+    }
+  } else if (p.kind === 'spin'){
+    if (rng() < p.chance && tgt.hp > 0){
+      near = enemiesWithin(m, tgt.x, tgt.y, p.radius);
+      for (var h = 0; h < p.hits; h++){
+        for (i = 0; i < near.length; i++){
+          e = near[i];
+          if (e.hp > 0){ hurtEnemy(m, e, Math.round(atk * p.mul), { tw: tw }); if (e.hp > 0) applyStun(m, e, p.stun); }
+        }
+      }
+      addFx(m, 'aoe', { x: tgt.x, y: tgt.y, r: p.radius, color: '#e8a33a', ttl: 0.45 });
+    }
+  } else if (p.kind === 'pierce'){
+    if (p.crit && rng() < p.crit && tgt.hp > 0) hurtEnemy(m, tgt, Math.round(atk * (p.critMul - 1)), { tw: tw, pierce: true, color: '#c0392b' });
+  }
+}
+function towerTick(m, tw, dt){
+  var st = towerStats(m, tw);
+  if (st.dormant || st.kind === 'ying') return;
+  if (st.kind === 'tao'){
+    tw.cd = (tw.cd || 0) - dt * st.spd;
+    if (tw.cd <= 0){
+      tw.cd = ORD_CHARS.tao.period;
+      var gain = ORD_CHARS.tao.produce[tw.lv - 1];
+      m.peach += gain; m.stats.peachEarned += gain;
+      addFx(m, 'gain', { x: tw.c + 0.5, y: tw.r + 0.1, text: '+' + gain, ttl: 0.9, color: '#e06a3a', size: 0.55 });
+    }
+    return;
+  }
+  tw.cd = (tw.cd || 0) - dt * st.spd;
+  if (tw.skillCd > 0) tw.skillCd -= dt * st.spd;
+  var sk = st.kind === 'gen' ? st.skill : null, i, targets, tgt;
+  if (sk){
+    if (sk.kind === 'spin' && tw.skillCd <= 0){
+      targets = enemiesWithin(m, tw.c + 0.5, tw.r + 0.5, sk.radius);
+      if (targets.length){
+        tw.skillCd = sk.cd;
+        addFx(m, 'aoe', { x: tw.c + 0.5, y: tw.r + 0.5, r: sk.radius, color: '#e8a33a', ttl: 0.5 });
+        for (var h = 0; h < sk.hits; h++) for (i = 0; i < targets.length; i++){
+          var te = targets[i];
+          if (te.hp > 0){ hurtEnemy(m, te, Math.round(st.atk * sk.mul), { tw: tw }); if (te.hp > 0) applyStun(m, te, sk.stun); }
+        }
+        return;
+      }
+    }
+    if (sk.kind === 'thunder' && tw.skillCd <= 0){
+      var inR = enemiesWithin(m, tw.c + 0.5, tw.r + 0.5, st.range + 1.5);
+      if (inR.length){
+        tw.skillCd = sk.cd;
+        inR.sort(function(a, b){ return b.dist - a.dist; });
+        tgt = inR[0];
+        var hit = enemiesWithin(m, tgt.x, tgt.y, sk.radius);
+        addFx(m, 'bolt', { x: tgt.x, y: tgt.y, r: sk.radius, ttl: 0.45 });
+        for (i = 0; i < hit.length; i++) if (hit[i].hp > 0) hurtEnemy(m, hit[i], Math.round(st.atk * sk.mul), { tw: tw, pierce: true });
+        return;
+      }
+    }
+    if (sk.kind === 'burst' && tw.skillCd <= 0){
+      var inR2 = enemiesWithin(m, tw.c + 0.5, tw.r + 0.5, st.range);
+      if (inR2.length){
+        tw.skillCd = sk.cd;
+        inR2.sort(function(a, b){ return b.dist - a.dist; });
+        tgt = inR2[0];
+        var hit2 = enemiesWithin(m, tgt.x, tgt.y, sk.radius);
+        addFx(m, 'aoe', { x: tgt.x, y: tgt.y, r: sk.radius, color: '#6aa84f', ttl: 0.55 });
+        for (i = 0; i < hit2.length; i++){
+          var he = hit2[i];
+          if (he.hp > 0){ hurtEnemy(m, he, Math.round(st.atk * sk.mul), { tw: tw }); if (he.hp > 0) applySlow(m, he, sk.slow, sk.dur); }
+        }
+        return;
+      }
+    }
+  }
+  if (tw.cd > 0) return;
+  var inRange = enemiesWithin(m, tw.c + 0.5, tw.r + 0.5, st.range);
+  if (!inRange.length){
+    var stn = stoneInRange(m, tw.c + 0.5, tw.r + 0.5, st.range);
+    if (stn){ tw.cd = st.period; hitStone(m, stn.c, stn.r, st.atk, tw); }
+    return;
+  }
+  inRange.sort(function(a, b){ return b.dist - a.dist; });
+  tw.cd = st.period;
+  tgt = inRange[0];
+  if (st.kind === 'gun'){
+    addFx(m, 'aoe', { x: tw.c + 0.5, y: tw.r + 0.5, r: st.range, color: '#8a6a3f', ttl: 0.3 });
+    var snap = inRange.slice();
+    for (i = 0; i < snap.length; i++){
+      var ge = snap[i];
+      if (ge.hp > 0){ hurtEnemy(m, ge, st.atk, { tw: tw }); if (ge.hp > 0 && m.rng() < ORD_CHARS.gun.stunChance) applyStun(m, ge, ORD_CHARS.gun.stunDur); }
+    }
+    return;
+  }
+  if (st.kind === 'qiang' || st.kind === 'gong'){
+    addFx(m, st.kind === 'qiang' ? 'thrust' : 'arrow', { x0: tw.c + 0.5, y0: tw.r + 0.5, x1: tgt.x, y1: tgt.y, ttl: 0.2, color: st.kind === 'qiang' ? '#7a5a34' : '#4f7d4a' });
+    hurtEnemy(m, tgt, st.atk, { tw: tw });
+    return;
+  }
+  // 神将普攻
+  var gg = GENERALS_BY_ID[tw.key], w = st.weapon;
+  addFx(m, 'thrust', { x0: tw.c + 0.5, y0: tw.r + 0.5, x1: tgt.x, y1: tgt.y, ttl: 0.22, color: gg.tier === 'orange' ? '#e8a33a' : '#9a6ad0', big: true });
+  var pierceBase = sk.kind === 'pierce' || (w.proc && w.proc.kind === 'pierce');
+  var list = [tgt];
+  if (sk.kind === 'multi') list = inRange.slice(0, sk.targets);
+  for (var n = 0; n < list.length; n++){
+    var t2 = list[n];
+    if (t2.hp <= 0) continue;
+    var dmg = st.atk;
+    if (sk.kind === 'pierce' && m.rng() < sk.crit) dmg = Math.round(dmg * sk.critMul);
+    if (sk.kind === 'execute'){
+      if (!t2.boss && t2.hp / t2.maxHp < sk.threshold){ killEnemy(m, t2, tw); continue; }
+      if (t2.boss) dmg = Math.round(dmg * 1.5);
+    }
+    if (sk.kind === 'double'){
+      for (var d2 = 0; d2 < sk.hits; d2++) if (t2.hp > 0) hurtEnemy(m, t2, Math.round(dmg * sk.mul), { tw: tw, pierce: pierceBase });
+    } else if (sk.kind === 'root'){
+      hurtEnemy(m, t2, dmg, { tw: tw, pierce: pierceBase });
+      if (t2.hp > 0 && m.rng() < sk.chance) applyRoot(m, t2, sk.dur);
+    } else {
+      hurtEnemy(m, t2, dmg, { tw: tw, pierce: pierceBase });
+    }
+    if (sk.kind === 'frost' && t2.hp >= 0){
+      var fz = enemiesWithin(m, t2.x, t2.y, sk.radius);
+      for (i = 0; i < fz.length; i++) if (fz[i].hp > 0) applySlow(m, fz[i], sk.slow, sk.dur);
+      addFx(m, 'aoe', { x: t2.x, y: t2.y, r: sk.radius, color: '#7fc8e8', ttl: 0.35 });
+    }
+    if (sk.kind === 'cleave' && t2.hp > 0){
+      var cl = enemiesWithin(m, t2.x, t2.y, sk.radius);
+      for (i = 0; i < cl.length; i++) if (cl[i] !== t2 && cl[i].hp > 0) hurtEnemy(m, cl[i], Math.round(dmg * sk.mul), { tw: tw, pierce: pierceBase });
+      addFx(m, 'aoe', { x: t2.x, y: t2.y, r: sk.radius, color: '#c47a3a', ttl: 0.35 });
+    }
+    if (t2.hp > 0 && w.proc) applyWeaponProc(m, tw, t2, st, w.proc);
+  }
+}
+
+/* ---------------- 主循环 tick ---------------- */
+function tick(m, dt){
+  if (m.over) return;
+  dt = clamp(dt, 0, 0.1);
+  m.time += dt;
+  var i;
+  for (i = m.fx.length - 1; i >= 0; i--){ m.fx[i].ttl -= dt; if (m.fx[i].ttl <= 0) m.fx.splice(i, 1); }
+  if (m.buffs.speedT > 0) m.buffs.speedT = Math.max(0, m.buffs.speedT - dt);
+  for (var ck in m.cds) if (m.cds[ck] > 0) m.cds[ck] = Math.max(0, m.cds[ck] - dt);
+  if (!m.inWave){
+    if (m.prepLeft > 0){
+      m.prepLeft -= dt;
+      if (m.prepLeft <= 0){ m.prepLeft = 0; startWave(m); }
+    }
+  } else {
+    m.waveTime += dt;
+    while (m.queueIdx < m.queue.length && m.queue[m.queueIdx].t <= m.waveTime){
+      var q = m.queue[m.queueIdx++];
+      spawnEnemy(m, q.type, q.path, m.waveMul);
+    }
+  }
+  // 悟净减速光环
+  var auras = [];
+  for (i = 0; i < m.towers.length; i++){
+    var tw = m.towers[i];
+    if (tw.kind === 'gen' && tw.key === 'wujing'){
+      var ws = GENERALS_BY_ID.wujing.skill;
+      auras.push({ x: tw.c + 0.5, y: tw.r + 0.5, r: ws.radius, pct: ws.slow });
+    }
+  }
+  // 敌人移动
+  for (i = m.enemies.length - 1; i >= 0; i--){
+    var e = m.enemies[i];
+    if (e.hp <= 0) continue;
+    if (e.slowT > 0){ e.slowT -= dt; if (e.slowT <= 0) e.slowPct = 0; }
+    if (e.stunT > 0) e.stunT = Math.max(0, e.stunT - dt);
+    if (e.rootT > 0) e.rootT = Math.max(0, e.rootT - dt);
+    for (var a = 0; a < auras.length; a++){
+      if (Math.hypot(e.x - auras[a].x, e.y - auras[a].y) <= auras[a].r){
+        if (auras[a].pct >= e.slowPct || e.slowT <= 0){ e.slowPct = Math.max(e.slowPct, auras[a].pct); e.slowT = Math.max(e.slowT, 0.15); }
+      }
+    }
+    var sp = e.speed;
+    if (e.slowT > 0 && e.slowPct > 0) sp *= (1 - e.slowPct);
+    if (e.stunT > 0 || e.rootT > 0) sp = 0;
+    var path = m.paths[e.pathIdx];
+    e.dist += sp * dt;
+    if (e.dist >= path.total){
+      e.dist = path.total;
+      var bp = pathPos(path, path.total); e.x = bp.x; e.y = bp.y;
+      leakEnemy(m, e);
+      continue;
+    }
+    var pos = pathPos(path, e.dist); e.x = pos.x; e.y = pos.y;
+  }
+  // 掉落桃自动收取
+  for (i = m.drops.length - 1; i >= 0; i--){
+    m.drops[i].ttl -= dt;
+    if (m.drops[i].ttl <= 0) collectDrop(m, i);
+  }
+  // 字塔
+  for (i = 0; i < m.towers.length; i++){
+    if (m.over) break;
+    towerTick(m, m.towers[i], dt);
+  }
+  // 合作模式 AI 队友
+  if (m.mode === 'coop' && !m.over){
+    m.aiTimer -= dt;
+    if (m.aiTimer <= 0){ m.aiTimer = 4.5; aiTeammate(m); }
+  }
+  // 失败 / 还魂丹（必须先于清波判定：最后一波漏怪归零不能算通关）
+  if (!m.over && m.baseHp <= 0){
+    if (m.items.passives.indexOf('huanHun') >= 0 && !m.flags.reviveUsed){
+      m.flags.reviveUsed = true; m.baseHp = 5;
+      addFx(m, 'text', { x: COLS / 2, y: ROWS / 2, text: '还魂丹！复活回复 5 点生命', color: '#c0392b', ttl: 1.6, size: 0.62 });
+    } else {
+      finishRun(m, false);
+    }
+  }
+  // 清波判定
+  if (!m.over && m.inWave && m.queueIdx >= m.queue.length && m.enemies.length === 0) waveClear(m);
+}
+function aiTeammate(m){
+  if (m.over) return;
+  var pool = ['qiang', 'qiang', 'gun', 'gong', 'ying', 'tao'];
+  var tok = pool[Math.floor(m.rng() * pool.length)], i;
+  for (i = 0; i < m.towers.length; i++){
+    var tw = m.towers[i];
+    if (tw.kind === 'ord' && tw.key === tok && tw.lv < MAX_LV){ tw.lv++; mergeFx(m, tw); return; }
+  }
+  var best = null;
+  for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++){
+    if (m.grid[r][c].t !== 'B' || towerAt(m, c, r)) continue;
+    var score = 0;
+    for (var p = 0; p < m.paths.length; p++){
+      var pts = m.paths[p].pts;
+      for (var k = 0; k < pts.length; k++){
+        var d = Math.hypot(pts[k].x - (c + 0.5), pts[k].y - (r + 0.5));
+        if (d <= 3) score += 1 / (0.5 + d);
+      }
+    }
+    score += m.rng() * 0.01;
+    if (!best || score > best.score) best = { c: c, r: r, score: score };
+  }
+  if (best){
+    placeTowerRaw(m, tok, best.c, best.r, 1);
+    addFx(m, 'text', { x: best.c + 0.5, y: best.r - 0.2, text: '队友放「' + ORD_CHARS[tok].char + '」', color: '#3f7fbf', ttl: 1.1, size: 0.42 });
+  }
+}
+
+/* ---------------- 召唤 / 放置 / 合成 / 收回 / 铲除 ---------------- */
+function summonCost(m){ var w = Math.max(1, m.wave); return w === 1 ? 10 : 8 + 2 * (w + 1); }
+function summon(m){
+  if (m.over) return { ok: false, msg: '对局已结束' };
+  if (m.hand.length >= HAND_MAX) return { ok: false, msg: '卷轴已满（最多 ' + HAND_MAX + ' 张）' };
+  var cost = summonCost(m);
+  if (m.peach < cost) return { ok: false, msg: '桃不够（需要 ' + cost + '）' };
+  m.peach -= cost;
+  var tok = rollChar(m);
+  m.hand.push(tok);
+  m.stats.summons++;
+  m.lib[tok] = (m.lib[tok] || 0) + 1;
+  addFx(m, 'summon', { x: COLS / 2, y: ROWS + 0.4, ttl: 0.4 });
+  return { ok: true, tok: tok, cost: cost };
+}
+function tryMerge(m, tw, tok){
+  if (isOrdTok(tok)){
+    if (tw.kind === 'ord' && tw.key === tok){
+      if (tw.lv >= MAX_LV) return { ok: false, msg: '已经满级了' };
+      tw.lv++; mergeFx(m, tw);
+      return { ok: true, kind: 'upgrade' };
+    }
+    return { ok: false, msg: '同名同级才能合成升级' };
+  }
+  if (tw.kind === 'genchar'){
+    var gid = genForPair(tw.key, tok);
+    if (gid){
+      tw.kind = 'gen'; tw.key = gid; tw.lv = 1; tw.cd = 0; tw.skillCd = 0;
+      m.genSeen[gid] = true; mergeFx(m, tw);
+      addFx(m, 'text', { x: tw.c + 0.5, y: tw.r - 0.15, text: GENERALS_BY_ID[gid].name + '！', color: '#c47a1a', ttl: 1.3, size: 0.62 });
+      return { ok: true, kind: 'gen', gen: gid };
+    }
+    return { ok: false, msg: '这两个字不能合成神将' };
+  }
+  if (tw.kind === 'gen'){
+    var g = GENERALS_BY_ID[tw.key];
+    if (g.chars.indexOf(tok) >= 0){
+      if (tw.lv >= MAX_LV) return { ok: false, msg: '已经满级了' };
+      tw.lv++; mergeFx(m, tw);
+      return { ok: true, kind: 'upgrade' };
+    }
+    return { ok: false, msg: '这个字不能给 ' + g.name + ' 升阶' };
+  }
+  return { ok: false, msg: '无法合成' };
+}
+function placeFromHand(m, hi, c, r){
+  if (m.over) return { ok: false, msg: '对局已结束' };
+  var tok = m.hand[hi];
+  if (!tok) return { ok: false, msg: '卷轴里没有这个字' };
+  if (!isOrdTok(tok) && !isGenChar(tok)) return { ok: false, msg: '这张字牌无效' };
+  var cell = cellAt(m, c, r);
+  if (!cell) return { ok: false, msg: '超出棋盘' };
+  if (cell.t === 'P') return { ok: false, msg: '路径上不能放字' };
+  if (cell.t === 'W') return { ok: false, msg: '水面上不能放字' };
+  if (cell.t === 'S') return { ok: false, msg: '福字石挡路，先让字塔把它打碎' };
+  var tw = towerAt(m, c, r);
+  if (!tw){
+    placeTowerRaw(m, tok, c, r, 1);
+    m.hand.splice(hi, 1);
+    return { ok: true, kind: 'place' };
+  }
+  var res = tryMerge(m, tw, tok);
+  if (res.ok) m.hand.splice(hi, 1);
+  return res;
+}
+function combineTowers(m, idA, idB){
+  if (m.over) return { ok: false, msg: '对局已结束' };
+  if (idA === idB) return { ok: false, msg: '不能和自己合成' };
+  var A = null, B = null, i;
+  for (i = 0; i < m.towers.length; i++){ if (m.towers[i].id === idA) A = m.towers[i]; if (m.towers[i].id === idB) B = m.towers[i]; }
+  if (!A || !B) return { ok: false, msg: '字塔不存在' };
+  if (A.kind === 'ord'){
+    if (B.kind === 'ord' && B.key === A.key && B.lv === A.lv && B.lv < MAX_LV){
+      B.lv++; removeTowerRaw(m, A.id); mergeFx(m, B);
+      return { ok: true, kind: 'upgrade' };
+    }
+    return { ok: false, msg: '需要同名同级才能合成升级' };
+  }
+  if (A.kind === 'genchar'){
+    if (B.kind === 'genchar'){
+      var gid = genForPair(A.key, B.key);
+      if (gid){
+        B.kind = 'gen'; B.key = gid; B.lv = 1; B.cd = 0; B.skillCd = 0;
+        m.genSeen[gid] = true; removeTowerRaw(m, A.id); mergeFx(m, B);
+        addFx(m, 'text', { x: B.c + 0.5, y: B.r - 0.15, text: GENERALS_BY_ID[gid].name + '！', color: '#c47a1a', ttl: 1.3, size: 0.62 });
+        return { ok: true, kind: 'gen', gen: gid };
+      }
+      return { ok: false, msg: '这两个字不能合成神将' };
+    }
+    if (B.kind === 'gen' && GENERALS_BY_ID[B.key].chars.indexOf(A.key) >= 0){
+      if (B.lv >= MAX_LV) return { ok: false, msg: '已经满级了' };
+      B.lv++; removeTowerRaw(m, A.id); mergeFx(m, B);
+      return { ok: true, kind: 'upgrade' };
+    }
+    return { ok: false, msg: '无法合成' };
+  }
+  if (A.kind === 'gen'){
+    if (B.kind === 'gen' && B.key === A.key && B.lv === A.lv && B.lv < MAX_LV){
+      B.lv++; removeTowerRaw(m, A.id); mergeFx(m, B);
+      return { ok: true, kind: 'upgrade' };
+    }
+    if (B.kind === 'genchar' && GENERALS_BY_ID[A.key].chars.indexOf(B.key) >= 0){
+      if (A.lv >= MAX_LV) return { ok: false, msg: '已经满级了' };
+      A.lv++; removeTowerRaw(m, B.id); mergeFx(m, A);
+      return { ok: true, kind: 'upgrade' };
+    }
+    return { ok: false, msg: '需要同名同级的神将才能升阶' };
+  }
+  return { ok: false, msg: '无法合成' };
+}
+function recallTower(m, id){
+  if (m.over) return { ok: false, msg: '对局已结束' };
+  var tw = null, i;
+  for (i = 0; i < m.towers.length; i++) if (m.towers[i].id === id) tw = m.towers[i];
+  if (!tw) return { ok: false, msg: '字塔不存在' };
+  if (tw.kind === 'gen') return { ok: false, msg: '神将不能收回卷轴' };
+  if (tw.lv > 1) return { ok: false, msg: '升级过的字不能收回，可用铲子铲除' };
+  if (m.hand.length >= HAND_MAX) return { ok: false, msg: '卷轴已满' };
+  m.hand.push(tw.key);
+  removeTowerRaw(m, tw.id);
+  return { ok: true };
+}
+function shovelTower(m, c, r){
+  if (m.over) return { ok: false, msg: '对局已结束' };
+  if (m.items.passives.indexOf('chanZi') < 0) return { ok: false, msg: '没有铲子' };
+  var tw = towerAt(m, c, r);
+  if (!tw) return { ok: false, msg: '这里没有字塔' };
+  removeTowerRaw(m, tw.id);
+  var back = 2 + tw.lv;
+  m.peach += back; m.stats.peachEarned += back;
+  addFx(m, 'gain', { x: c + 0.5, y: r + 0.3, text: '铲除 +' + back, color: '#8a6a3f', ttl: 0.9, size: 0.45 });
+  return { ok: true, back: back };
+}
+
+/* ---------------- 道具 ---------------- */
+function useActive(m, id){
+  if (m.over) return { ok: false, msg: '对局已结束' };
+  if (m.items.actives.indexOf(id) < 0) return { ok: false, msg: '没有这个主动道具' };
+  var it = ITEMS[id];
+  if (!it) return { ok: false, msg: '未知道具' };
+  if ((m.cds[id] || 0) > 0) return { ok: false, msg: it.name + '冷却中（' + Math.ceil(m.cds[id]) + ' 秒）' };
+  if (id === 'qianKunDai'){
+    if (!m.drops.length) return { ok: false, msg: '场上没有可收的桃' };
+    var r = collectDrops(m);
+    m.cds[id] = it.cd;
+    return { ok: true, msg: '乾坤袋收取 ' + r.total + ' 桃', total: r.total };
+  }
+  if (id === 'sanMei'){
+    if (!m.enemies.length) return { ok: false, msg: '场上没有敌人' };
+    m.cds[id] = it.cd;
+    var snap = m.enemies.slice(), i;
+    for (i = 0; i < snap.length; i++) if (snap[i].hp > 0) hurtEnemy(m, snap[i], Math.round(snap[i].maxHp * 0.25 + 40), { pierce: true, color: '#d94a1e' });
+    addFx(m, 'fire', { x: COLS / 2, y: ROWS / 2, r: 7, ttl: 0.7 });
+    return { ok: true, msg: '三昧真火！' };
+  }
+  if (id === 'gongSu'){
+    m.cds[id] = it.cd; m.buffs.speedT = 8;
+    return { ok: true, msg: '攻速符：8 秒内全塔攻速 +50%' };
+  }
+  if (id === 'huanHunJing'){
+    if (m.hand.length >= HAND_MAX) return { ok: false, msg: '卷轴已满' };
+    var pool = m.towers.filter(function(t){ return t.kind !== 'gen'; });
+    if (!pool.length) return { ok: false, msg: '场上没有可复制的字（神将不能复制）' };
+    var src = pool[Math.floor(m.rng() * pool.length)];
+    m.hand.push(src.key); m.cds[id] = it.cd;
+    return { ok: true, msg: '幻魂镜：复制了「' + (ORD_CHARS[src.key] ? ORD_CHARS[src.key].char : src.key) + '」', tok: src.key };
+  }
+  return { ok: false, msg: '未知道具' };
+}
+function useConsumable(m, id, arg){
+  if (m.over) return { ok: false, msg: '对局已结束' };
+  if (!(m.items.consumables[id] > 0)) return { ok: false, msg: '没有这个消耗品' };
+  if (id === 'buYuan'){
+    if (m.baseHp >= m.baseMax) return { ok: false, msg: '生命已满' };
+    m.baseHp = Math.min(m.baseMax, m.baseHp + 3); m.items.consumables[id]--;
+    return { ok: true, msg: '补元丹：生命 +3' };
+  }
+  if (id === 'shangGu'){
+    m.flags.guaranteeGen = true; m.items.consumables[id]--;
+    return { ok: true, msg: '上古令：下次召唤必出神将字' };
+  }
+  if (id === 'guanDing'){
+    if (arg == null) return { ok: false, msg: '点击一座要灌顶的字塔', needTarget: true };
+    var tw = null, i;
+    for (i = 0; i < m.towers.length; i++) if (m.towers[i].id === arg) tw = m.towers[i];
+    if (!tw) return { ok: false, msg: '先选一座字塔', needTarget: true };
+    if (tw.kind === 'genchar') return { ok: false, msg: '未合成的神将字不能灌顶' };
+    if (tw.lv >= MAX_LV) return { ok: false, msg: '已经满级了' };
+    tw.lv++; m.items.consumables[id]--; mergeFx(m, tw);
+    return { ok: true, msg: '灌顶符：升到 Lv.' + tw.lv };
+  }
+  return { ok: false, msg: '该道具被动生效' };
+}
+
+/* ---------------- 确定性快照 ---------------- */
+function stateHash(m){
+  var parts = [
+    m.mode, m.id, m.seed, m.wave, m.inWave ? 1 : 0,
+    Math.round(m.prepLeft * 100), Math.round(m.peach * 100), m.baseHp,
+    m.hand.join(','),
+    m.towers.map(function(t){ return t.kind + ':' + t.key + ':' + t.lv + ':' + t.c + ',' + t.r; }).join(';'),
+    m.enemies.map(function(e){ return e.type + ':' + Math.round(e.hp) + ':' + Math.round(e.dist * 100) + ':' + e.pathIdx; }).join(';'),
+    m.dist.ord.qiang + ',' + m.dist.genTotal + ',' + m.dist.genChars['悟']
+  ];
+  return hashStr(parts.join('|'));
+}
+
+/* ---------------- 局外存档与结算 ---------------- */
+function resetWheel(date){
+  return { date: date, drawn: 0, actives: INIT_ACTIVES.slice(), passives: INIT_PASSIVES.slice(), consumables: {} };
+}
+function newMeta(){
+  var weapons = {}, equip = {};
+  for (var i = 0; i < GENERALS.length; i++){
+    var g = GENERALS[i];
+    equip[g.id] = g.weapon;
+    weapons[g.weapon] = (weapons[g.weapon] || 0) + 1;
+  }
+  return {
+    v: 1, coins: 120, stars: {}, cleared: {}, best: {},
+    weapons: weapons, equip: equip,
+    wheel: resetWheel(todayStr()),
+    funBest: {}, funTop: { surround: [], endless: [], coop: [] },
+    settings: { mute: false, reduce: false },
+    tutorialDone: false
+  };
+}
+function normalizeMeta(meta, date){
+  date = date || todayStr();
+  if (!meta || typeof meta !== 'object') return newMeta();
+  var def = newMeta();
+  for (var k in def) if (meta[k] === undefined) meta[k] = def[k];
+  if (!meta.settings || typeof meta.settings !== 'object') meta.settings = { mute: false, reduce: false };
+  if (typeof meta.settings.mute !== 'boolean') meta.settings.mute = false;
+  if (typeof meta.settings.reduce !== 'boolean') meta.settings.reduce = false;
+  if (!meta.weapons || typeof meta.weapons !== 'object') meta.weapons = {};
+  if (!meta.equip || typeof meta.equip !== 'object') meta.equip = {};
+  if (!meta.funTop || typeof meta.funTop !== 'object') meta.funTop = { surround: [], endless: [], coop: [] };
+  for (var f = 0; f < FUN_IDS.length; f++) if (!Array.isArray(meta.funTop[FUN_IDS[f]])) meta.funTop[FUN_IDS[f]] = [];
+  if (!meta.wheel || meta.wheel.date !== date) meta.wheel = resetWheel(date);
+  if (!Array.isArray(meta.wheel.actives)) meta.wheel.actives = INIT_ACTIVES.slice();
+  if (!Array.isArray(meta.wheel.passives)) meta.wheel.passives = INIT_PASSIVES.slice();
+  if (!meta.wheel.consumables || typeof meta.wheel.consumables !== 'object') meta.wheel.consumables = {};
+  if (typeof meta.wheel.drawn !== 'number') meta.wheel.drawn = 0;
+  for (var i = 0; i < GENERALS.length; i++){
+    var g = GENERALS[i];
+    if (!WEAPONS[meta.equip[g.id]]) meta.equip[g.id] = g.weapon;
+  }
+  return meta;
+}
+function wheelCost(meta){ return meta.wheel.drawn === 0 ? 15 : 30; }
+function wheelDraw(meta, date, rand){
+  normalizeMeta(meta, date);
+  rand = rand || Math.random;
+  var cost = wheelCost(meta);
+  if (meta.coins < cost) return { ok: false, msg: '金币不够（需要 ' + cost + '）' };
+  meta.coins -= cost;
+  var id = WHEEL_ITEMS[Math.floor(rand() * WHEEL_ITEMS.length)];
+  var it = ITEMS[id], msg;
+  if (it.type === 'active'){
+    if (meta.wheel.actives.indexOf(id) >= 0){ meta.coins += 10; msg = it.name + ' 已拥有，返还 10 金币'; }
+    else { meta.wheel.actives.push(id); msg = '抽中主动道具「' + it.name + '」'; }
+  } else if (it.type === 'passive'){
+    if (meta.wheel.passives.indexOf(id) >= 0){ meta.coins += 10; msg = it.name + ' 已拥有，返还 10 金币'; }
+    else { meta.wheel.passives.push(id); msg = '抽中被动道具「' + it.name + '」'; }
+  } else {
+    meta.wheel.consumables[id] = (meta.wheel.consumables[id] || 0) + 1;
+    msg = '抽中消耗品「' + it.name + '」';
+  }
+  meta.wheel.drawn++;
+  return { ok: true, item: id, msg: msg, cost: cost };
+}
+function equippedCount(meta, wid){
+  var n = 0;
+  for (var i = 0; i < GENERALS.length; i++) if (meta.equip[GENERALS[i].id] === wid) n++;
+  return n;
+}
+function recycleWeapon(meta, wid){
+  var w = WEAPONS[wid];
+  if (!w) return { ok: false, msg: '没有这把武器' };
+  var have = meta.weapons[wid] || 0;
+  if (have <= equippedCount(meta, wid)) return { ok: false, msg: '已装备的武器不能回收' };
+  meta.weapons[wid] = have - 1;
+  var gain = QUALITY_INFO[w.quality].coins;
+  meta.coins += gain;
+  return { ok: true, gain: gain, left: meta.weapons[wid] };
+}
+function equipWeapon(meta, genId, wid){
+  if (!GENERALS_BY_ID[genId]) return { ok: false, msg: '没有这个神将' };
+  if (!WEAPONS[wid]) return { ok: false, msg: '没有这把武器' };
+  if (!(meta.weapons[wid] > 0)) return { ok: false, msg: '还没有获得这把武器' };
+  meta.equip[genId] = wid;
+  return { ok: true };
+}
+function applyStageResult(meta, stageId, over){
+  var st = STAGE_BY_ID[stageId];
+  if (!st) return { coins: 0, weapon: null, first: false };
+  var first = !meta.cleared[stageId] && over.win;
+  var coins = 0, weapon = null;
+  if (over.win){
+    var prev = meta.stars[stageId] || 0;
+    if (over.stars > prev) meta.stars[stageId] = over.stars;
+    coins = st.coins + (first ? 20 : 0);
+    if (first){
+      weapon = st.weapon;
+      meta.weapons[weapon] = (meta.weapons[weapon] || 0) + 1;
+      meta.cleared[stageId] = true;
+    }
+  } else {
+    coins = 5;
+  }
+  meta.coins += coins;
+  var best = meta.best[stageId] || 0;
+  if (over.score > best) meta.best[stageId] = over.score;
+  return { coins: coins, weapon: weapon, first: first };
+}
+function applyFunResult(meta, mode, over){
+  if (!FUN_DEFS[mode]) return { coins: 0 };
+  var coins;
+  if (mode === 'endless') coins = 10 + over.wave * 3;
+  else if (over.win) coins = FUN_DEFS[mode].coins;
+  else coins = 10 + over.wave * 2;
+  meta.coins += coins;
+  var rec = { wave: over.wave, hp: over.hp, kills: over.kills, score: over.score, date: todayStr(), win: !!over.win };
+  var top = meta.funTop[mode];
+  top.push(rec);
+  top.sort(function(a, b){ return b.score - a.score || b.wave - a.wave; });
+  if (top.length > 5) top.length = 5;
+  var best = meta.funBest[mode] || { score: 0, wave: 0 };
+  if (rec.score > (best.score || 0) || rec.wave > (best.wave || 0)){
+    meta.funBest[mode] = { score: Math.max(best.score || 0, rec.score), wave: Math.max(best.wave || 0, rec.wave) };
+  }
+  return { coins: coins };
+}
+// ===ENGINE_END===
+
+</script>
+<script>
+
+// ===MAIN_START===
+'use strict';
+const VERSION = '0.1.0';
+const SAVE_KEY = 'wkz_v1';
+const $ = function(id){ return document.getElementById(id); };
+const $$ = function(sel, root){ return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+
+let S = loadSave();
+let run = null;
+let lastPlay = null;
+let curScreen = 'menu';
+let paused = false;
+let codexOpen = false;
+let rotateBlocked = false;
+let allowRotate = false;
+let resultShown = false;
+let selHand = -1;
+let selTowerId = null;
+let shovelMode = false;
+let itemMode = null;
+let speed = 1;
+let hoverCell = null;
+let armoryPage = 0;
+let recycleMode = false;
+let wheelBusy = false;
+let codexTab = 'gods';
+let codexGen = null;
+let tutActive = false;
+let tutStep = 0;
+let tipTimer = 0;
+let toastTimer = 0;
+let lastFrame = 0;
+let loopOn = false;
+let hudCache = {};
+let audioCtx = null;
+let forceSeed = null;
+let forceGod = false;
+
+/* ---------------- 存档 ---------------- */
+function loadSave(){
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw) return normalizeMeta(JSON.parse(raw), todayStr());
+  } catch (e){}
+  return newMeta();
+}
+function saveMeta(){
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e){}
+}
+
+/* ---------------- 音效（WebAudio 合成） ---------------- */
+function sfx(name){
+  if (S.settings.mute) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const t0 = audioCtx.currentTime;
+    const tone = function(f, d, ty, g, at){
+      const o = audioCtx.createOscillator(), gn = audioCtx.createGain();
+      o.type = ty || 'sine'; o.frequency.value = f;
+      const t = t0 + (at || 0);
+      gn.gain.setValueAtTime(0.0001, t);
+      gn.gain.exponentialRampToValueAtTime(g || 0.07, t + 0.012);
+      gn.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(gn); gn.connect(audioCtx.destination);
+      o.start(t); o.stop(t + d + 0.03);
+    };
+    if (name === 'click') tone(620, 0.05, 'triangle', 0.05);
+    else if (name === 'summon'){ tone(520, 0.09, 'triangle', 0.06); tone(780, 0.1, 'triangle', 0.05, 0.06); }
+    else if (name === 'place') tone(360, 0.07, 'square', 0.04);
+    else if (name === 'merge'){ tone(520, 0.08, 'triangle', 0.06); tone(700, 0.1, 'triangle', 0.06, 0.06); tone(980, 0.14, 'triangle', 0.06, 0.12); }
+    else if (name === 'gen'){ tone(523, 0.12, 'triangle', 0.07); tone(659, 0.12, 'triangle', 0.07, 0.09); tone(784, 0.12, 'triangle', 0.07, 0.18); tone(1046, 0.22, 'triangle', 0.08, 0.27); }
+    else if (name === 'coin') tone(880, 0.08, 'sine', 0.05);
+    else if (name === 'error') tone(170, 0.12, 'sawtooth', 0.04);
+    else if (name === 'wheel') tone(700, 0.05, 'triangle', 0.05);
+    else if (name === 'win'){ [523, 659, 784, 1046].forEach(function(f, i){ tone(f, 0.2, 'triangle', 0.07, i * 0.13); }); }
+    else if (name === 'lose'){ [392, 330, 262].forEach(function(f, i){ tone(f, 0.22, 'sine', 0.07, i * 0.16); }); }
+  } catch (e){}
+}
+
+/* ---------------- 提示 / 弹窗 ---------------- */
+function toast(msg, ms){
+  if (!msg) return;
+  const el = $('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove('show'); }, ms || 1800);
+}
+function showTip(text, ms){
+  const el = $('tip');
+  el.textContent = text; el.classList.add('show');
+  clearTimeout(tipTimer);
+  tipTimer = setTimeout(function(){ el.classList.remove('show'); }, ms || 12000);
+}
+function hideTip(){ $('tip').classList.remove('show'); }
+function openModal(html){ $('modalCard').innerHTML = html; $('modal').classList.remove('hidden'); }
+function closeModal(){ $('modal').classList.add('hidden'); $('modalCard').innerHTML = ''; }
+function modalIsOpen(){ return !$('modal').classList.contains('hidden'); }
+function closeOverlays(){
+  $('scrPause').classList.add('hidden');
+  $('scrResult').classList.add('hidden');
+  $('scrCodex').classList.add('hidden');
+  closeModal();
+}
+
+/* ---------------- 界面切换 ---------------- */
+function hideAllScreens(){
+  $$('.screen').forEach(function(s){ s.classList.remove('show'); });
+  closeOverlays();
+}
+function openScreen(id){
+  run = null; paused = false; codexOpen = false; rotateBlocked = false; resultShown = false;
+  hideAllScreens();
+  $('battle').classList.add('hidden');
+  document.body.classList.remove('wide');
+  $(id).classList.add('show');
+  curScreen = id;
+  refreshScreen(id);
+}
+function refreshScreen(id){
+  if (id === 'scrMenu') renderMenu();
+  else if (id === 'scrStages') renderStages();
+  else if (id === 'scrFun') renderFun();
+  else if (id === 'scrGenerals') renderGenerals();
+  else if (id === 'scrArmory') renderArmory();
+  else if (id === 'scrWheel') renderWheel();
+  else if (id === 'scrSettings') renderSettings();
+}
+function renderMenu(){ $('menuCoins').textContent = String(S.coins); $('verTag').textContent = 'v' + VERSION; }
+
+/* ---------------- 选关 ---------------- */
+function renderStages(){
+  let html = '';
+  STAGES.forEach(function(st, i){
+    const unlocked = i === 0 || !!S.cleared[STAGES[i - 1].id];
+    const stars = S.stars[st.id] || 0;
+    const starHtml = '<span class="stars">' + [1, 2, 3].map(function(n){ return '<span class="' + (n <= stars ? '' : 'off') + '">★</span>'; }).join('') + '</span>';
+    html += '<div class="stage-card' + (unlocked ? '' : ' locked') + '" data-act="' + (unlocked ? 'playStage' : 'locked') + '" data-id="' + st.id + '">' +
+      '<div class="sc-ico" style="background:' + st.color + '">' + st.badge + '</div>' +
+      '<div class="sc-main"><div class="sc-name">1-' + (i + 1) + ' ' + st.name + '</div>' +
+      '<div class="sc-sub">' + st.desc + '</div></div>' +
+      '<div class="sc-right">' + starHtml + '<div class="sc-sub">' + st.waves + ' 波' + (unlocked ? '' : ' · 未解锁') + '</div></div></div>';
+  });
+  $('stageList').innerHTML = html;
+}
+
+/* ---------------- 娱乐模式 ---------------- */
+function renderFun(){
+  const today = todayStr();
+  let html = '';
+  FUN_IDS.forEach(function(id){
+    const fd = FUN_DEFS[id], open = funOpen(id, today), best = S.funBest[id];
+    html += '<div class="fun-card"><div class="fc-main"><div class="fc-name">' + fd.name + '</div>' +
+      '<div class="fc-sub">' + fd.desc + '</div>' +
+      '<div class="fc-sub">' + dayNames(fd.days) + ' 开放' + (best ? ' · 最佳 第' + best.wave + '波 / ' + best.score + '分' : '') + '</div></div>' +
+      (open ? '<button class="fc-btn" data-act="playFun" data-id="' + id + '">游玩</button>' : '<button class="fc-btn off" data-act="locked">未开放</button>') + '</div>';
+  });
+  $('funList').innerHTML = html;
+  let rk = '<h3>娱乐排行榜 · 本机 Top5</h3>';
+  FUN_IDS.forEach(function(id){
+    const top = S.funTop[id] || [];
+    rk += '<div style="margin:6px 0 2px;font-weight:700">' + FUN_DEFS[id].name + '</div>';
+    if (!top.length) rk += '<div class="rk-row"><span>暂无记录</span><span>—</span></div>';
+    else top.forEach(function(r, i){
+      rk += '<div class="rk-row"><span>' + (i + 1) + '. ' + r.date + '</span><span>第 ' + r.wave + ' 波 · ' + r.score + ' 分</span></div>';
+    });
+  });
+  $('funRank').innerHTML = rk;
+}
+
+/* ---------------- 我的神将 ---------------- */
+function renderGenerals(){
+  let html = '';
+  GENERALS.forEach(function(g){
+    const w = WEAPONS[S.equip[g.id]];
+    html += '<div class="gen-card" data-act="genDetail" data-id="' + g.id + '">' +
+      '<div class="gname ' + g.tier + '">' + g.name + '</div>' +
+      '<div class="gweapon q-' + w.quality + '">' + w.name + '</div></div>';
+  });
+  $('genGrid').innerHTML = html;
+}
+function openGenModal(gid){
+  const g = GENERALS_BY_ID[gid], w = WEAPONS[S.equip[gid]];
+  let html = '<button class="modal-close" data-act="closeModal">×</button>';
+  html += '<h3 style="color:' + (g.tier === 'orange' ? '#d98a16' : '#8a56c2') + '">' + g.name + ' <small style="font-size:.58em;color:#7a6545">' + (g.tier === 'orange' ? '橙 · 天将' : '紫 · 仙将') + '</small></h3>';
+  html += '<div class="m-sub">神将字：' + g.chars[0] + ' + ' + g.chars[1] + '</div>';
+  html += '<div class="m-skill">技能：' + g.skill.name + '</div><div class="m-line">' + g.skill.desc + '</div>';
+  html += '<div class="m-line">攻击 ' + g.atk + ' + 武器 ' + w.atk + ' = <b>' + (g.atk + w.atk) + '</b>（Lv.1）· 射程 ' + g.range + ' 格 · 攻速 ' + g.period + ' 秒</div>';
+  html += '<div class="m-line">当前武器：<span class="q-' + w.quality + '" style="display:inline-block;padding:0 6px;border-radius:6px;color:#fff">' + w.name + '</span> ' + w.desc + '</div>';
+  html += '<div class="m-skill">更换武器</div><div class="wpick">';
+  WEAPON_LIST.forEach(function(wp){
+    const have = S.weapons[wp.id] || 0;
+    html += '<button class="q-' + wp.quality + (wp.id === w.id ? ' cur' : '') + '" data-act="equip" data-gen="' + gid + '" data-wid="' + wp.id + '"' + (have > 0 ? '' : ' disabled') + '>' + wp.name + ' +' + wp.atk + (have > 0 ? '' : '（未获得）') + '</button>';
+  });
+  html += '</div>';
+  openModal(html);
+}
+
+/* ---------------- 武器库 ---------------- */
+function renderArmory(){
+  const pages = Math.max(1, Math.ceil(WEAPON_LIST.length / ARMORY_PAGE_SIZE));
+  if (armoryPage >= pages) armoryPage = pages - 1;
+  if (armoryPage < 0) armoryPage = 0;
+  const list = WEAPON_LIST.slice(armoryPage * ARMORY_PAGE_SIZE, (armoryPage + 1) * ARMORY_PAGE_SIZE);
+  let html = '';
+  list.forEach(function(w){
+    const have = S.weapons[w.id] || 0;
+    html += '<div class="arm-cell q-' + w.quality + (have ? '' : ' none') + (recycleMode ? ' recycle-mode' : '') + '" data-act="armClick" data-id="' + w.id + '">' +
+      '<span class="wico">' + w.atk + '</span><span class="wname">' + w.name + '</span><span class="wcnt">' + have + '/6</span></div>';
+  });
+  $('armGrid').innerHTML = html;
+  $('armPage').textContent = (armoryPage + 1) + '/' + pages;
+  const rb = $('btnRecycle');
+  rb.classList.toggle('on', recycleMode);
+  rb.textContent = recycleMode ? '退出回收模式' : '回收武器';
+  $('armFoot').textContent = recycleMode ? '回收模式：点击武器即可回收（已装备的副本不可回收）' : '点击武器查看详情；开启回收模式后点武器即可回收换金币';
+}
+function openWeaponModal(wid){
+  const w = WEAPONS[wid], have = S.weapons[wid] || 0, eq = equippedCount(S, wid);
+  let html = '<button class="modal-close" data-act="closeModal">×</button>';
+  html += '<h3><span class="q-' + w.quality + '" style="display:inline-block;padding:2px 12px;border-radius:10px;color:#fff">' + w.name + '</span></h3>';
+  html += '<div class="m-sub">品质：' + QUALITY_INFO[w.quality].name + ' · 拥有 ' + have + '/6 · 已装备 ' + eq + '</div>';
+  html += '<div class="m-line">攻击力：<b>' + w.atk + '</b></div>';
+  html += '<div class="m-line">效果：' + w.desc + '</div>';
+  html += '<div class="m-btns"><button data-act="recycleOne" data-id="' + wid + '">回收（+' + QUALITY_INFO[w.quality].coins + ' 金币）</button><button class="primary" data-act="closeModal">关闭</button></div>';
+  openModal(html);
+}
+function doRecycle(wid, fromModal){
+  const res = recycleWeapon(S, wid);
+  if (res.ok){
+    saveMeta(); toast('回收「' + WEAPONS[wid].name + '」获得 ' + res.gain + ' 金币（剩 ' + res.left + ' 把）'); sfx('coin');
+    renderArmory();
+    if (fromModal){ if (res.left > equippedCount(S, wid)) openWeaponModal(wid); else closeModal(); }
+  } else { toast(res.msg); sfx('error'); }
+}
+
+/* ---------------- 惊喜转盘 ---------------- */
+const WHEEL_LAYOUT = ['sanMei', 'shangGu', 'gongSu', 'buYuan', 'CENTER', 'huanHunJing', 'zhenZhai', 'huanHun', 'guanDing'];
+function renderWheel(hotId){
+  $('wheelCoins').textContent = String(S.coins);
+  const w = S.wheel;
+  let html = '';
+  WHEEL_LAYOUT.forEach(function(id){
+    if (id === 'CENTER'){
+      html += '<button class="wheel-center" data-act="wheelDraw" id="wheelBtn">抽奖<small>' + wheelCost(S) + ' 金币</small></button>';
+      return;
+    }
+    const it = ITEMS[id];
+    const owned = (it.type === 'active' && w.actives.indexOf(id) >= 0) || (it.type === 'passive' && w.passives.indexOf(id) >= 0) || (it.type === 'consumed' && w.consumables[id] > 0);
+    html += '<div class="wheel-cell' + (owned ? ' owned' : '') + (hotId === id ? ' hot' : '') + '" data-act="itemInfo" data-id="' + id + '">' +
+      '<span class="wtag">' + (it.type === 'active' ? '主动' : it.type === 'consumed' ? '消耗品' : '被动') + '</span>' +
+      '<div class="wico2" style="background:' + it.color + '">' + it.glyph + '</div><div class="wnm">' + it.name + '</div></div>';
+  });
+  $('wheelGrid').innerHTML = html;
+  let mi = '<h3>我的道具</h3><div class="mi-row"><b>主动：</b>';
+  w.actives.forEach(function(id){ mi += '<span class="mi-chip">' + ITEMS[id].name + '</span>'; });
+  mi += '</div><div class="mi-row"><b>被动：</b>';
+  w.passives.forEach(function(id){ mi += '<span class="mi-chip">' + ITEMS[id].name + '</span>'; });
+  mi += '</div><div class="mi-row"><b>消耗品：</b>';
+  const cs = Object.keys(w.consumables).filter(function(k){ return w.consumables[k] > 0; });
+  if (!cs.length) mi += '<span class="mi-chip">无</span>';
+  else cs.forEach(function(id){ mi += '<span class="mi-chip">' + ITEMS[id].name + ' ×' + w.consumables[id] + '</span>'; });
+  mi += '</div>';
+  $('myItems').innerHTML = mi;
+}
+function doWheelDraw(){
+  if (wheelBusy) return;
+  const res = wheelDraw(S, todayStr(), Math.random);
+  if (!res.ok){ toast(res.msg); sfx('error'); return; }
+  wheelBusy = true; sfx('wheel');
+  const order = WHEEL_LAYOUT.filter(function(x){ return x !== 'CENTER'; });
+  const target = order.indexOf(res.item);
+  let step = 0;
+  const total = 12 + (target >= 0 ? target : 0);
+  const timer = setInterval(function(){
+    const idx = step % order.length;
+    $$('#wheelGrid .wheel-cell').forEach(function(c, i){ c.classList.toggle('hot', i === idx); });
+    sfx('wheel');
+    step++;
+    if (step > total){
+      clearInterval(timer);
+      wheelBusy = false;
+      renderWheel(res.item);
+      saveMeta();
+      toast(res.msg, 2600);
+      sfx('gen');
+    }
+  }, 75);
+}
+
+/* ---------------- 设置 ---------------- */
+function renderSettings(){
+  const m = $('setMute');
+  m.textContent = S.settings.mute ? '关' : '开';
+  m.classList.toggle('on', !S.settings.mute);
+  const r = $('setReduce');
+  r.textContent = S.settings.reduce ? '关' : '开';
+  r.classList.toggle('on', S.settings.reduce);
+  $('setVer').textContent = 'v' + VERSION;
+  document.body.classList.toggle('reduce', !!S.settings.reduce);
+}
+
+/* ---------------- 图鉴（点击砚台打开） ---------------- */
+function charTier(ch){
+  for (let i = 0; i < GENERALS.length; i++) if (GENERALS[i].chars.indexOf(ch) >= 0) return GENERALS[i].tier;
+  return 'orange';
+}
+function codexGenDetail(gid){
+  const g = GENERALS_BY_ID[gid], w = WEAPONS[S.equip[gid]];
+  return '<div class="codex-detail"><h3 style="color:' + (g.tier === 'orange' ? '#d98a16' : '#8a56c2') + '">' + g.name +
+    ' <small style="font-size:.55em;color:#7a6545">' + g.chars.join(' + ') + ' · ' + (g.tier === 'orange' ? '橙' : '紫') + '</small></h3>' +
+    '<div class="cd-skill">技能：' + g.skill.name + '</div><div class="cd-desc">' + g.skill.desc + '</div>' +
+    '<div class="cd-desc">当前武器：' + w.name + '（攻击 +' + w.atk + '）· ' + w.desc + '</div></div>';
+}
+function renderCodex(){
+  const body = $('codexBody');
+  if (!run){ body.innerHTML = ''; return; }
+  let html = '<div class="codex-tabs"><button class="' + (codexTab === 'gods' ? 'on' : '') + '" data-act="codexTab" data-tab="gods">神将图鉴</button>' +
+    '<button class="' + (codexTab === 'lib' ? 'on' : '') + '" data-act="codexTab" data-tab="lib">本局字库</button></div>';
+  if (codexGen) html += codexGenDetail(codexGen);
+  if (codexTab === 'gods'){
+    const d = run.dist;
+    html += '<div class="prob-head">普通字概率（本局随机）：</div><div class="prob-row">';
+    ORD_IDS.forEach(function(k){
+      html += '<div class="prob-item"><div class="ptile" style="color:' + (k === 'tao' ? '#d0503a' : '#3b3226') + '">' + ORD_CHARS[k].char + '</div><b>' + pctStr(d.ord[k]) + '</b></div>';
+    });
+    html += '</div>';
+    html += '<div class="prob-head">神将字概率：' + pctStr(d.genTotal) + '</div>';
+    html += '<div class="gchar-grid">';
+    GEN_CHARS.forEach(function(ch, i){
+      html += '<div class="gchar-cell' + (charTier(ch) === 'purple' ? ' purple' : '') + '">' + ch + '<small>x' + d.mult[i] + '</small></div>';
+    });
+    html += '</div>';
+    html += '<div class="prob-head">十二神将（点开看技能）</div><div class="codex-gens">';
+    GENERALS.forEach(function(g){
+      html += '<div class="codex-gen ' + g.tier + '" data-act="codexGen" data-id="' + g.id + '">' + g.name + '</div>';
+    });
+    html += '</div>';
+  } else {
+    const toks = Object.keys(run.lib);
+    html += '<div class="prob-head">本局字库（已召唤的字）</div>';
+    if (!toks.length) html += '<div class="m-sub" style="margin:8px 0">还没有召唤过字</div>';
+    else toks.forEach(function(tok){
+      const isOrd = !!ORD_CHARS[tok];
+      html += '<div class="lib-row"><span class="lib-tok" style="color:' + (isOrd ? '#3b3226' : '#c46a1a') + '">' + (isOrd ? ORD_CHARS[tok].char : tok) + '</span>' +
+        '<span style="flex:1">' + (isOrd ? ORD_CHARS[tok].role : '神将字') + '</span><span>×' + run.lib[tok] + '</span></div>';
+    });
+    html += '<div class="prob-head">本局已合成神将（点开看技能）</div><div class="codex-gens">';
+    const gens = GENERALS.filter(function(g){ return run.genSeen[g.id]; });
+    if (!gens.length) html += '<div class="m-sub" style="grid-column:1/-1">还没有合成神将：把配对的字放到一起</div>';
+    gens.forEach(function(g){
+      html += '<div class="codex-gen ' + g.tier + '" data-act="codexGen" data-id="' + g.id + '">' + g.name + '</div>';
+    });
+    html += '</div>';
+  }
+  body.innerHTML = html;
+  body.scrollTop = 0;
+}
+function openCodex(){
+  if (!run || run.over) return;
+  codexOpen = true; codexTab = 'gods'; codexGen = null;
+  $('scrCodex').classList.remove('hidden');
+  renderCodex();
+  sfx('click');
+}
+function closeCodex(){
+  codexOpen = false;
+  $('scrCodex').classList.add('hidden');
+  lastFrame = performance.now() / 1000;
+}
+
+/* ---------------- 暂停 / 结算 ---------------- */
+function openPause(){
+  if (!run || run.over) return;
+  paused = true;
+  $('scrPause').classList.remove('hidden');
+}
+function resumeGame(){
+  paused = false;
+  $('scrPause').classList.add('hidden');
+  lastFrame = performance.now() / 1000;
+}
+function onRunOver(){
+  resultShown = true;
+  const over = run.over;
+  let reward;
+  if (run.mode === 'stage'){
+    reward = applyStageResult(S, run.id, over);
+    if (run.id === 's1') S.tutorialDone = true;
+  } else {
+    reward = applyFunResult(S, run.mode, over);
+  }
+  saveMeta();
+  sfx(over.win ? 'win' : 'lose');
+  showResult(over, reward);
+}
+function showResult(over, reward){
+  const win = over.win;
+  const card = $('resultCard');
+  card.className = 'result-card' + (win ? ' win' : '');
+  let title;
+  if (run.mode === 'stage') title = win ? '守关成功！' : '灵桃被抢走了…';
+  else if (run.mode === 'endless') title = '无尽怪潮 · 第 ' + over.wave + ' 波';
+  else title = win ? '守住啦！' : '失守了…';
+  const stars = win ? over.stars : 0;
+  const starHtml = [1, 2, 3].map(function(n){ return '<span class="' + (n <= stars ? '' : 'off') + '">★</span>'; }).join('');
+  let rewardHtml = '获得金币 +' + reward.coins;
+  if (reward.weapon) rewardHtml += '<br>首通奖励：武器「' + WEAPONS[reward.weapon].name + '」已入库（去武器库查看）';
+  let btns = '';
+  if (run.mode === 'stage'){
+    const idx = STAGES.findIndex(function(s){ return s.id === run.id; });
+    const next = STAGES[idx + 1];
+    if (win && next) btns += '<button class="btn" data-act="nextStage" data-id="' + next.id + '">下一关：' + next.name + '</button>';
+    btns += '<button class="btn" data-act="again">再试一次</button>';
+    btns += '<button class="btn" data-act="toStages">返回选关</button>';
+  } else {
+    btns += '<button class="btn" data-act="again">再来一局</button>';
+    btns += '<button class="btn" data-act="toFun">返回娱乐模式</button>';
+  }
+  card.innerHTML = '<div class="r-title">' + title + '</div>' +
+    '<div class="r-sub">' + run.name + ' · ' + (run.mode === 'stage' ? '战役' : '娱乐模式') + '</div>' +
+    (win && run.mode !== 'endless' ? '<div class="r-stars">' + starHtml + '</div>' : '<div style="height:8px"></div>') +
+    '<div class="r-stats">' +
+      '<div class="r-stat"><b>' + over.wave + (over.wavesTotal === Infinity ? '' : ' / ' + over.wavesTotal) + '</b>波次</div>' +
+      '<div class="r-stat"><b>' + over.kills + '</b>击杀</div>' +
+      '<div class="r-stat"><b>' + over.hp + ' / ' + over.maxHp + '</b>剩余生命</div>' +
+      '<div class="r-stat"><b>' + over.score + '</b>得分</div>' +
+    '</div>' +
+    '<div class="r-reward">' + rewardHtml + '</div>' +
+    '<div class="r-btns">' + btns + '</div>';
+  $('scrResult').classList.remove('hidden');
+}
+function openClearModal(){
+  openModal('<h3>清除存档？</h3><div class="m-sub">将清空关卡进度、金币、武器库、道具与记录（音效 / 减弱动态偏好保留）</div>' +
+    '<div class="m-btns"><button class="danger" data-act="confirmClear">确认清除</button><button class="primary" data-act="cancelClear">取消</button></div>');
+}
+
+/* ---------------- 统一动作分发（data-act） ---------------- */
+function handleAct(act, ds){
+  if (act === 'nav') openScreen(ds.to);
+  else if (act === 'playStage') startBattle({ mode: 'stage', stageId: ds.id });
+  else if (act === 'playFun'){
+    if (!funOpen(ds.id, todayStr())){ toast('今天未开放这个模式'); sfx('error'); return; }
+    startBattle({ mode: ds.id });
+  }
+  else if (act === 'locked'){ toast('尚未解锁 / 未到开放日'); sfx('error'); }
+  else if (act === 'genDetail') openGenModal(ds.id);
+  else if (act === 'equip'){
+    const res = equipWeapon(S, ds.gen, ds.wid);
+    if (res.ok){ saveMeta(); renderGenerals(); openGenModal(ds.gen); toast('已装备「' + WEAPONS[ds.wid].name + '」'); sfx('click'); }
+    else { toast(res.msg); sfx('error'); }
+  }
+  else if (act === 'armClick'){ if (recycleMode) doRecycle(ds.id); else openWeaponModal(ds.id); }
+  else if (act === 'recycleOne') doRecycle(ds.id, true);
+  else if (act === 'closeModal') closeModal();
+  else if (act === 'wheelDraw') doWheelDraw();
+  else if (act === 'itemInfo'){ const it = ITEMS[ds.id]; if (it) toast(it.name + '：' + it.desc, 2600); }
+  else if (act === 'codexTab'){ codexTab = ds.tab; codexGen = null; renderCodex(); }
+  else if (act === 'codexGen'){ codexGen = codexGen === ds.id ? null : ds.id; renderCodex(); }
+  else if (act === 'again'){ if (lastPlay) startBattle(lastPlay); }
+  else if (act === 'nextStage') startBattle({ mode: 'stage', stageId: ds.id });
+  else if (act === 'toStages') openScreen('scrStages');
+  else if (act === 'toFun') openScreen('scrFun');
+  else if (act === 'resume') resumeGame();
+  else if (act === 'restart'){ if (lastPlay) startBattle(lastPlay); }
+  else if (act === 'quit'){ openScreen(run && run.mode !== 'stage' ? 'scrFun' : 'scrStages'); }
+  else if (act === 'toggleMute'){ S.settings.mute = !S.settings.mute; saveMeta(); renderSettings(); sfx('click'); }
+  else if (act === 'toggleReduce'){ S.settings.reduce = !S.settings.reduce; saveMeta(); renderSettings(); }
+  else if (act === 'askClear') openClearModal();
+  else if (act === 'confirmClear'){
+    const keep = { mute: S.settings.mute, reduce: S.settings.reduce };
+    S = newMeta(); S.settings.mute = keep.mute; S.settings.reduce = keep.reduce;
+    saveMeta(); closeModal(); renderSettings(); renderMenu(); toast('存档已清除');
+  }
+  else if (act === 'cancelClear') closeModal();
+}
+
+/* ---------------- 对局启动 / 布局 ---------------- */
+let ctx = null, canvas = null;
+const view = { cell: 44, w: 440, h: 528, dpr: 1 };
+const THEMES = {
+  huaguo:  { grass: '#a8b486', grassB: '#9aa876', path: '#d9cfb2', pathB: '#c6b996', water: '#6fc0c8', waterB: '#9adce0', accent: '#5a8a3a', stone: '#b8b6aa' },
+  liusha:  { grass: '#9fb3a0', grassB: '#8fa591', path: '#d6cfb8', pathB: '#c1b898', water: '#5ab0c0', waterB: '#86d0da', accent: '#3a7a8a', stone: '#b0b6b2' },
+  huoyan:  { grass: '#c2a27e', grassB: '#b3916c', path: '#e0c9a6', pathB: '#c9ac82', water: '#e07a3a', waterB: '#f5a466', accent: '#c0562a', stone: '#a89284' },
+  pantao:  { grass: '#b4b38c', grassB: '#a5a47d', path: '#e0d4bc', pathB: '#cbbca0', water: '#78c4c8', waterB: '#a0dde0', accent: '#d0708a', stone: '#bcb8a8' },
+  yuandan: { grass: '#c9c0b0', grassB: '#bcb2a0', path: '#e3c7bd', pathB: '#d2b2a6', water: '#5ec4c4', waterB: '#8ddcda', accent: '#d0503a', stone: '#c4c0b8' },
+  fun:     { grass: '#a8b486', grassB: '#9aa876', path: '#d9cfb2', pathB: '#c6b996', water: '#6fc0c8', waterB: '#9adce0', accent: '#5a8a3a', stone: '#b8b6aa' }
+};
+
+function isWide(){
+  return window.innerWidth >= 900 && window.innerHeight >= 520 &&
+    window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+}
+function isTouch(){
+  return window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+}
+function startBattle(opts){
+  lastPlay = { mode: opts.mode || 'stage', stageId: opts.stageId };
+  const seed = opts.seed != null ? opts.seed : (forceSeed != null ? forceSeed : (((Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0) || 1));
+  run = createRun({
+    mode: opts.mode || 'stage', stageId: opts.stageId, seed: seed,
+    date: todayStr(), equip: S.equip, god: forceGod,
+    items: { actives: S.wheel.actives, passives: S.wheel.passives, consumables: S.wheel.consumables }
+  });
+  selHand = -1; selTowerId = null; shovelMode = false; itemMode = null; hoverCell = null;
+  paused = false; codexOpen = false; rotateBlocked = false; resultShown = false; speed = 1; hudCache = {};
+  tutActive = !S.tutorialDone && run.mode === 'stage' && run.id === 's1';
+  tutStep = 0;
+  hideAllScreens();
+  $('battle').classList.remove('hidden');
+  $('towerPanel').classList.add('hidden');
+  $('stageName').textContent = run.name;
+  hideTip();
+  buildHand(); renderHand(); buildItems(); updateHud();
+  doLayout();
+  drawGame();
+  if (tutActive) showTip('点「召唤」花桃抽字，点卷轴里的字再点草地放下', 0);
+  else if (run.mode === 'stage' && run.id === 's2') showTip('配对的字放到一起合成神将（如 悟+空 = 悟空）；同名同级可合成升级', 3600);
+  lastFrame = performance.now() / 1000;
+  if (!loopOn){ loopOn = true; requestAnimationFrame(frame); }
+}
+function doLayout(){
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const battleVisible = run && !$('battle').classList.contains('hidden');
+  const wide = battleVisible && isWide();
+  document.body.classList.toggle('wide', wide);
+  updateRotateHint();
+  if (!battleVisible) return;
+  const topH = $('hudTop').offsetHeight;
+  let availW, availH;
+  if (wide){
+    const sideW = $('hudBottom').offsetWidth || 300;
+    availW = vw - sideW - 64;
+    availH = vh - topH - 18;
+  } else {
+    const botH = $('hudBottom').offsetHeight;
+    availW = vw - 10;
+    availH = vh - topH - botH - 14;
+  }
+  availW = Math.min(availW, 620);
+  let cell = Math.floor(Math.min(availW / COLS, availH / ROWS));
+  cell = Math.max(16, cell);
+  view.cell = cell; view.w = cell * COLS; view.h = cell * ROWS;
+  view.dpr = Math.min(2, window.devicePixelRatio || 1);
+  canvas.style.width = view.w + 'px';
+  canvas.style.height = view.h + 'px';
+  canvas.width = Math.round(view.w * view.dpr);
+  canvas.height = Math.round(view.h * view.dpr);
+  if (wide){
+    positionTowerPanel();
+  } else {
+    positionTowerPanel();
+    $('towerPanel').style.bottom = ($('hudBottom').offsetHeight + 14) + 'px';
+  }
+  if (run) drawGame();
+}
+function positionTowerPanel(){
+  const p = $('towerPanel');
+  if (!p || p.classList.contains('hidden')) return;
+  if (!document.body.classList.contains('wide')){
+    p.style.left = ''; p.style.top = ''; p.style.right = ''; p.style.bottom = '';
+    p.style.width = ''; p.style.position = ''; p.style.maxHeight = ''; p.style.overflowY = '';
+    return;
+  }
+  const r = $('hudBottom').getBoundingClientRect();
+  p.style.position = 'fixed';
+  p.style.left = r.left + 'px';
+  p.style.top = (r.bottom + 10) + 'px';
+  p.style.right = 'auto';
+  p.style.bottom = 'auto';
+  p.style.width = r.width + 'px';
+  p.style.maxHeight = (window.innerHeight - r.bottom - 24) + 'px';
+  p.style.overflowY = 'auto';
+}
+function updateRotateHint(){
+  const need = isTouch() && window.innerWidth > window.innerHeight && window.innerHeight < 520 && !allowRotate;
+  $('rotateHint').classList.toggle('show', need);
+  const battleVisible = run && !$('battle').classList.contains('hidden');
+  if (need && battleVisible) rotateBlocked = true;
+  else if (!need && rotateBlocked){ rotateBlocked = false; lastFrame = performance.now() / 1000; }
+}
+
+/* ---------------- 主循环 ---------------- */
+function frame(ts){
+  if (!loopOn) return;
+  requestAnimationFrame(frame);
+  const now = ts / 1000;
+  let dt = now - lastFrame; lastFrame = now;
+  if (dt < 0) dt = 0;
+  if (dt > 0.1) dt = 0.1;
+  const battleVisible = run && !$('battle').classList.contains('hidden');
+  if (!battleVisible) return;
+  const active = !paused && !codexOpen && !rotateBlocked && !run.over && !modalIsOpen();
+  if (active){
+    for (let s = 0; s < speed; s++) tick(run, dt);
+  }
+  drawGame();
+  updateHud();
+  updateItemsLive();
+  if (run.over && !resultShown) onRunOver();
+}
+
+/* ---------------- HUD / 手牌 / 道具 ---------------- */
+function setText(id, txt){
+  if (hudCache[id] === txt) return;
+  hudCache[id] = txt;
+  const el = $(id);
+  if (el) el.textContent = txt;
+}
+function updateHud(){
+  if (!run) return;
+  setText('peachCount', String(Math.floor(run.peach)));
+  setText('hpLabel', '♥ ' + run.baseHp);
+  let wlabel;
+  if (run.over) wlabel = run.over.win ? '通关！' : '失守…';
+  else if (run.inWave) wlabel = '第' + run.wave + '波' + (run.wavesTotal === Infinity ? '·无尽' : '/' + run.wavesTotal);
+  else if (run.wave === 0) wlabel = '准备·第1波 ' + Math.max(0, Math.ceil(run.prepLeft)) + 's';
+  else wlabel = '第' + run.wave + '波清除·' + Math.max(0, Math.ceil(run.prepLeft)) + 's';
+  setText('waveLabel', wlabel);
+  setText('summonCost', String(summonCost(run)));
+  const canSum = !run.over && run.hand.length < HAND_MAX && run.peach >= summonCost(run);
+  const sb = $('btnSummon');
+  if (sb.disabled !== !canSum) sb.disabled = !canSum;
+  const nb = $('btnNext');
+  const showNext = !run.over && !run.inWave;
+  if (nb.classList.contains('hidden') === showNext) nb.classList.toggle('hidden', !showNext);
+  setText('btnSpeed', '×' + speed);
+  const sb2 = $('btnSpeed');
+  if (sb2.classList.contains('on') !== (speed > 1)) sb2.classList.toggle('on', speed > 1);
+}
+function updateItemsLive(){
+  if (!run) return;
+  const a0 = run.items.actives[0];
+  const cd0 = a0 ? (run.cds[a0] || 0) : 0;
+  setText('activeName', a0 ? ITEMS[a0].name + (cd0 > 0 ? ' ' + Math.ceil(cd0) + 's' : '') : '主动');
+  const ab = $('btnActive');
+  if (ab.disabled !== (!a0 || run.over)) ab.disabled = !a0 || run.over;
+  $$('#itemsRow .itembtn').forEach(function(el){
+    const id = el.dataset.item, kind = el.dataset.kind;
+    if (kind === 'active'){
+      const c = Math.ceil(run.cds[id] || 0);
+      const cdEl = el.querySelector('.cd');
+      if (cdEl){
+        if (c > 0){ cdEl.classList.remove('hidden'); if (cdEl.textContent !== String(c)) cdEl.textContent = String(c); }
+        else cdEl.classList.add('hidden');
+      }
+      if (el.disabled !== !!run.over) el.disabled = !!run.over;
+    } else if (kind === 'consumed'){
+      const cnt = run.items.consumables[id] || 0;
+      const sm = el.querySelector('small');
+      if (sm && sm.textContent !== '×' + cnt) sm.textContent = '×' + cnt;
+      if (el.disabled !== (run.over || cnt <= 0)) el.disabled = run.over || cnt <= 0;
+    } else if (kind === 'passive' && id === 'chanZi'){
+      if (el.classList.contains('on') !== shovelMode) el.classList.toggle('on', shovelMode);
+    }
+  });
+}
+function tokChar(tok){ return ORD_CHARS[tok] ? ORD_CHARS[tok].char : tok; }
+function tokColor(tok){
+  if (ORD_CHARS[tok]) return tok === 'tao' ? '#cf4a3a' : '#3b3226';
+  return charTier(tok) === 'orange' ? '#d9891a' : '#8a56c2';
+}
+function buildHand(){
+  let h = '';
+  for (let i = 0; i < HAND_MAX; i++) h += '<div class="slot" data-slot="' + i + '"></div>';
+  $('handRow').innerHTML = h;
+}
+function renderHand(){
+  if (!run) return;
+  $$('#handRow .slot').forEach(function(el, i){
+    const tok = run.hand[i];
+    el.textContent = tok ? tokChar(tok) : '';
+    el.className = 'slot' + (tok ? ' filled' : '') + (selHand === i ? ' sel' : '');
+    el.style.color = tok ? tokColor(tok) : '';
+  });
+}
+function buildItems(){
+  if (!run) return;
+  let html = '';
+  run.items.passives.forEach(function(id){
+    if (id === 'chanZi') html += '<button class="itembtn" data-item="' + id + '" data-kind="passive">铲子<small>铲除</small></button>';
+    else html += '<button class="itembtn passive" data-item="' + id + '" data-kind="passive" disabled>' + ITEMS[id].name + '<small>被动</small></button>';
+  });
+  run.items.actives.slice(1).forEach(function(id){
+    html += '<button class="itembtn" data-item="' + id + '" data-kind="active">' + ITEMS[id].name + '<small>主动</small><span class="cd hidden"></span></button>';
+  });
+  Object.keys(run.items.consumables).forEach(function(id){
+    if (!(run.items.consumables[id] > 0)) return;
+    html += '<button class="itembtn" data-item="' + id + '" data-kind="consumed">' + ITEMS[id].name + '<small>×' + run.items.consumables[id] + '</small></button>';
+  });
+  $('itemsRow').innerHTML = html;
+  const a0 = run.items.actives[0];
+  const sm = $('btnActive').querySelector('small');
+  if (sm) sm.textContent = a0 ? ('主动 · 冷却' + ITEMS[a0].cd + 's') : '主动';
+  renderItems();
+}
+function renderItems(){
+  if (!run) return;
+  $$('#itemsRow .itembtn').forEach(function(el){
+    const id = el.dataset.item;
+    el.classList.toggle('on', (id === 'chanZi' && shovelMode) || (!!itemMode && itemMode.id === id));
+  });
+}
+function syncConsumable(id){
+  if (S.wheel.consumables[id] > 0){ S.wheel.consumables[id]--; saveMeta(); }
+}
+
+/* ---------------- 对局交互 ---------------- */
+function onSummon(){
+  if (!run || run.over) return;
+  const res = summon(run);
+  if (!res.ok){ toast(res.msg); sfx('error'); return; }
+  sfx('summon'); renderHand(); updateHud();
+  if (tutActive && tutStep === 0){ tutStep = 1; showTip('点卷轴里的字选中，再点草地放下；相同的字放到一起可以合成升级', 0); }
+}
+function onHandClick(ev){
+  const slot = ev.target.closest('.slot');
+  if (!slot || !run || run.over) return;
+  const i = +slot.dataset.slot;
+  if (!run.hand[i]) return;
+  if (selTowerId != null){ selTowerId = null; hideTowerPanel(); }
+  shovelMode = false; itemMode = null;
+  selHand = (selHand === i) ? -1 : i;
+  renderHand(); renderItems(); sfx('click');
+  if (selHand >= 0 && tutActive && tutStep <= 1){ showTip('字已选中：点一块草地放下它', 0); }
+}
+function onActiveClick(){
+  if (!run || run.over) return;
+  const a0 = run.items.actives[0];
+  if (!a0) return;
+  const res = useActive(run, a0);
+  toast(res.msg); sfx(res.ok ? 'coin' : 'error');
+  if (res.ok){ if (a0 === 'huanHunJing') renderHand(); updateHud(); }
+}
+function onItemsClick(ev){
+  const el = ev.target.closest('.itembtn');
+  if (!el || !run || run.over) return;
+  const id = el.dataset.item, kind = el.dataset.kind;
+  if (kind === 'passive'){
+    if (id === 'chanZi'){
+      shovelMode = !shovelMode;
+      if (shovelMode){ selHand = -1; selTowerId = null; itemMode = null; hideTowerPanel(); renderHand(); toast('铲子：点击要铲除的字塔'); }
+      renderItems(); updateItemsLive();
+      return;
+    }
+    toast(ITEMS[id].name + '：' + ITEMS[id].desc, 2400);
+    return;
+  }
+  if (kind === 'active'){
+    const res = useActive(run, id);
+    toast(res.msg); sfx(res.ok ? 'coin' : 'error');
+    if (res.ok){ buildItems(); updateHud(); renderHand(); }
+    return;
+  }
+  if (kind === 'consumed'){
+    if (id === 'guanDing'){
+      itemMode = { id: id }; selHand = -1; selTowerId = null; shovelMode = false; hideTowerPanel();
+      toast('灌顶符：点击一座要升级的字塔'); renderHand(); renderItems();
+      return;
+    }
+    const res = useConsumable(run, id);
+    toast(res.msg); sfx(res.ok ? 'coin' : 'error');
+    if (res.ok){ syncConsumable(id); buildItems(); updateHud(); }
+  }
+}
+function hideTowerPanel(){
+  $('towerPanel').classList.add('hidden');
+  if (selTowerId == null) $('towerPanel').innerHTML = '';
+}
+function partnerFor(tok){
+  const out = [];
+  GENERALS.forEach(function(g){ if (g.chars.indexOf(tok) >= 0) out.push(g.chars[0] === tok ? g.chars[1] : g.chars[0]); });
+  return out.join(' / ');
+}
+function genForChar(tok){
+  for (let i = 0; i < GENERALS.length; i++) if (GENERALS[i].chars.indexOf(tok) >= 0) return GENERALS[i];
+  return null;
+}
+function showTowerPanel(tw){
+  selTowerId = tw.id;
+  const p = $('towerPanel');
+  const st = towerStats(run, tw);
+  let html = '';
+  if (tw.kind === 'ord'){
+    const d = ORD_CHARS[tw.key];
+    html += '<h3>' + d.char + ' <span class="tp-lv">Lv.' + tw.lv + '</span></h3>';
+    html += '<div class="tp-line">' + d.role + ' · ' + d.desc + '</div>';
+    if (d.dmg) html += '<div class="tp-line">攻击 ' + st.atk + ' · 射程 ' + st.range.toFixed(1) + ' 格 · 攻速 ' + st.period + ' 秒</div>';
+    else if (tw.key === 'ying') html += '<div class="tp-line">光环范围 ' + st.range.toFixed(1) + ' 格 · 攻速 +' + Math.round(d.spdBuff[tw.lv - 1] * 100) + '%</div>';
+    else html += '<div class="tp-line">每 ' + d.period + ' 秒产出 ' + d.produce[tw.lv - 1] + ' 桃</div>';
+    html += '<div class="tp-hint">再点另一个同名同级的字可合成升级</div>';
+  } else if (tw.kind === 'genchar'){
+    const g = genForChar(tw.key);
+    html += '<h3><span style="color:' + tokColor(tw.key) + '">' + tw.key + '</span> <span class="tp-lv">神将字 · 休眠</span></h3>';
+    html += '<div class="tp-line">等待另一半「' + partnerFor(tw.key) + '」合成神将</div>';
+    if (g){
+      html += '<div class="tp-skill">' + g.name + ' · ' + g.skill.name + '</div><div class="tp-line">' + g.skill.desc + '</div>';
+    }
+    html += '<div class="tp-hint">再点另一个配对的字，或选中卷轴里的配对字再点它，即可合成</div>';
+  } else {
+    const g = GENERALS_BY_ID[tw.key], w = st.weapon;
+    html += '<h3><span style="color:' + (g.tier === 'orange' ? '#d98a16' : '#8a56c2') + '">' + g.name + '</span> <span class="tp-lv">Lv.' + tw.lv + '</span></h3>';
+    html += '<div class="tp-line">攻击 ' + st.atk + ' · 射程 ' + st.range + ' 格 · 攻速 ' + st.period.toFixed(2) + ' 秒</div>';
+    html += '<div class="tp-skill">' + g.skill.name + '</div><div class="tp-line">' + g.skill.desc + '</div>';
+    html += '<div class="tp-line">武器：' + w.name + '（+' + w.atk + '）· ' + w.desc + '</div>';
+    html += '<div class="tp-hint">再点同名同阶神将 / 配对的字 / 卷轴里的字可升阶</div>';
+  }
+  html += '<div class="tp-btns">';
+  if (tw.kind !== 'gen' && tw.lv === 1) html += '<button data-tp="recall">收回卷轴</button>';
+  html += '<button data-tp="close">关闭</button></div>';
+  p.innerHTML = html;
+  p.classList.remove('hidden');
+  if (!document.body.classList.contains('wide')){
+    p.style.position = ''; p.style.maxHeight = ''; p.style.overflowY = '';
+  }
+  positionTowerPanel();
+}
+function onPanelClick(ev){
+  const b = ev.target.closest('[data-tp]');
+  if (!b || !run) return;
+  const act = b.dataset.tp;
+  if (act === 'close'){ selTowerId = null; hideTowerPanel(); return; }
+  if (act === 'recall'){
+    const res = recallTower(run, selTowerId);
+    if (res.ok){ selTowerId = null; hideTowerPanel(); renderHand(); toast('已收回卷轴'); sfx('click'); }
+    else { toast(res.msg); sfx('error'); }
+  }
+}
+function onCell(c, r){
+  if (!run || paused || codexOpen || rotateBlocked || run.over) return;
+  if (itemMode && itemMode.id === 'guanDing'){
+    const tw = towerAt(run, c, r);
+    if (!tw){ toast('点击一座要灌顶的字塔'); return; }
+    const res = useConsumable(run, 'guanDing', tw.id);
+    toast(res.msg);
+    if (res.ok){ itemMode = null; syncConsumable('guanDing'); buildItems(); renderItems(); if (selTowerId === tw.id) showTowerPanel(tw); sfx('merge'); }
+    else { if (!res.needTarget) itemMode = null; sfx('error'); renderItems(); }
+    return;
+  }
+  if (shovelMode){
+    const res = shovelTower(run, c, r);
+    if (res.ok){
+      toast('铲除，返还 ' + res.back + ' 桃'); sfx('place');
+      if (selTowerId != null && !run.towers.some(function(t){ return t.id === selTowerId; })){ selTowerId = null; hideTowerPanel(); }
+    } else { toast(res.msg); sfx('error'); }
+    return;
+  }
+  if (selHand >= 0){
+    const res = placeFromHand(run, selHand, c, r);
+    if (res.ok){
+      selHand = -1; renderHand();
+      if (res.kind === 'gen'){ toast('合成神将 · ' + GENERALS_BY_ID[res.gen].name + '！'); sfx('gen'); }
+      else if (res.kind === 'upgrade'){ toast('合成升级！'); sfx('merge'); }
+      else {
+        sfx('place');
+        if (tutActive && tutStep <= 1){ tutStep = 2; showTip('把卷轴里的字放到同名的字上可升级；配对的字（如 悟+空）放到一起合成神将', 0); }
+      }
+      updateHud();
+    } else { toast(res.msg); sfx('error'); }
+    return;
+  }
+  const tw = towerAt(run, c, r);
+  if (!tw){ selTowerId = null; hideTowerPanel(); return; }
+  if (selTowerId != null && selTowerId !== tw.id){
+    const res = combineTowers(run, selTowerId, tw.id);
+    if (res.ok){
+      toast(res.kind === 'gen' ? '合成神将 · ' + GENERALS_BY_ID[res.gen].name + '！' : '合成升级！');
+      sfx(res.kind === 'gen' ? 'gen' : 'merge');
+      const keep = run.towers.find(function(t){ return t.id === tw.id; }) || run.towers.find(function(t){ return t.id === selTowerId; });
+      if (keep){ selTowerId = keep.id; showTowerPanel(keep); } else { selTowerId = null; hideTowerPanel(); }
+      updateHud();
+      return;
+    }
+    toast(res.msg); sfx('error');
+  }
+  selTowerId = tw.id; showTowerPanel(tw); sfx('click');
+}
+function cancelSelection(){
+  if (selHand < 0 && selTowerId == null && !shovelMode && !itemMode) return false;
+  selHand = -1; selTowerId = null; shovelMode = false; itemMode = null;
+  hideTowerPanel(); if (run) renderHand(); renderItems();
+  return true;
+}
+
+/* ---------------- Canvas 绘制 ---------------- */
+function rrect(x, y, w, h, r){
+  r = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+function drawChar(str, x, y, size, fill, stroke, sw){
+  ctx.font = '700 ' + size + 'px "KaiTi","STKaiti","Kaiti SC","SimSun","Songti SC",serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  if (stroke){ ctx.lineWidth = sw || size * 0.14; ctx.strokeStyle = stroke; ctx.lineJoin = 'round'; ctx.strokeText(str, x, y); }
+  ctx.fillStyle = fill;
+  ctx.fillText(str, x, y);
+}
+function drawCell(c, r, cell, th){
+  const x = c, y = r;
+  if (cell.t === 'B'){
+    ctx.fillStyle = (c + r) % 2 ? th.grass : th.grassB;
+    rrect(x + 0.05, y + 0.05, 0.9, 0.9, 0.14); ctx.fill();
+    ctx.strokeStyle = 'rgba(60,70,40,.25)'; ctx.lineWidth = 0.03; ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,.08)';
+    rrect(x + 0.14, y + 0.1, 0.72, 0.26, 0.1); ctx.fill();
+  } else if (cell.t === 'W'){
+    ctx.fillStyle = th.water; ctx.fillRect(x, y, 1, 1);
+    ctx.strokeStyle = th.waterB; ctx.lineWidth = 0.05; ctx.lineCap = 'round';
+    const wob = Math.sin(run.time * 2 + c * 0.9 + r * 0.5) * 0.08;
+    ctx.beginPath(); ctx.moveTo(x + 0.16 + wob, y + 0.35); ctx.quadraticCurveTo(x + 0.4 + wob, y + 0.24, x + 0.64 + wob, y + 0.35); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x + 0.3 - wob, y + 0.68); ctx.quadraticCurveTo(x + 0.52 - wob, y + 0.57, x + 0.82 - wob, y + 0.68); ctx.stroke();
+  } else if (cell.t === 'S'){
+    ctx.fillStyle = th.stone || '#b8b6aa';
+    rrect(x + 0.05, y + 0.05, 0.9, 0.9, 0.1); ctx.fill();
+    ctx.strokeStyle = 'rgba(70,65,55,.5)'; ctx.lineWidth = 0.045; ctx.stroke();
+    ctx.globalAlpha = cell.stone ? 0.62 : 0.2;
+    drawChar('福', x + 0.5, y + 0.52, 0.56, '#5c564a', null);
+    ctx.globalAlpha = 1;
+  } else {
+    ctx.fillStyle = th.path; ctx.fillRect(x, y, 1, 1);
+    if (cell.bridge){
+      ctx.fillStyle = '#8f8a80'; ctx.fillRect(x + 0.02, y + 0.02, 0.96, 0.96);
+      ctx.strokeStyle = '#6b665c'; ctx.lineWidth = 0.04;
+      for (let i = 0; i < 4; i++){ ctx.beginPath(); ctx.moveTo(x + 0.02, y + 0.2 + i * 0.22); ctx.lineTo(x + 0.98, y + 0.2 + i * 0.22); ctx.stroke(); }
+      ctx.strokeStyle = '#5a554c'; ctx.lineWidth = 0.06; ctx.strokeRect(x + 0.03, y + 0.03, 0.94, 0.94);
+    } else {
+      ctx.strokeStyle = th.pathB; ctx.lineWidth = 0.035;
+      ctx.strokeRect(x + 0.03, y + 0.03, 0.94, 0.94);
+    }
+  }
+}
+function drawEndpoints(){
+  const seen = {};
+  run.paths.forEach(function(p){
+    const a = p.pts[0], k = a.x + ',' + a.y;
+    if (seen[k]) return;
+    seen[k] = 1;
+    ctx.fillStyle = 'rgba(60,45,25,.75)';
+    ctx.beginPath(); ctx.arc(a.x, a.y, 0.3, 0, Math.PI * 2); ctx.fill();
+    drawChar('入', a.x, a.y + 0.02, 0.34, '#ffe8b0', null);
+  });
+  const b = run.baseCell, cx = b[0] + 0.5, cy = b[1] + 0.5;
+  ctx.fillStyle = '#6a4a24'; ctx.fillRect(cx - 0.07, cy + 0.05, 0.14, 0.32);
+  ctx.fillStyle = '#5a9a4a'; ctx.beginPath(); ctx.arc(cx, cy - 0.12, 0.34, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#7dbb62'; ctx.beginPath(); ctx.arc(cx - 0.12, cy - 0.2, 0.18, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#f08a9a'; ctx.beginPath(); ctx.arc(cx + 0.12, cy - 0.06, 0.1, 0, Math.PI * 2); ctx.fill();
+  const bw = 0.8, bx = cx - bw / 2, by = b[1] + 0.66;
+  ctx.fillStyle = 'rgba(40,30,15,.8)'; rrect(bx - 0.03, by - 0.03, bw + 0.06, 0.16, 0.06); ctx.fill();
+  const ratio = clamp(run.baseHp / run.baseMax, 0, 1);
+  ctx.fillStyle = ratio > 0.5 ? '#5bb85b' : ratio > 0.25 ? '#e0a020' : '#d04040';
+  rrect(bx, by, Math.max(0.06, bw * ratio), 0.1, 0.05); ctx.fill();
+}
+function drawTower(tw){
+  if (tw.c < 0 || tw.c >= COLS || tw.r < 0 || tw.r >= ROWS) return;
+  const x = tw.c, y = tw.r;
+  let baseFill = '#fbf5e2', edge = '#b98a3e';
+  if (tw.kind === 'ord'){
+    if (tw.key === 'tao'){ baseFill = '#fdf1f3'; edge = '#d07a8a'; }
+    else if (tw.key === 'ying'){ baseFill = '#f2f7e8'; edge = '#6a9a4a'; }
+  } else if (tw.kind === 'genchar'){
+    baseFill = '#fbf3e0'; edge = charTier(tw.key) === 'orange' ? '#d9891a' : '#8a56c2';
+  } else {
+    const tier = GENERALS_BY_ID[tw.key].tier;
+    baseFill = tier === 'orange' ? '#fff2d2' : '#f3ecff';
+    edge = tier === 'orange' ? '#d9891a' : '#8a56c2';
+  }
+  ctx.fillStyle = 'rgba(60,45,25,.28)';
+  rrect(x + 0.1, y + 0.12, 0.84, 0.84, 0.14); ctx.fill();
+  ctx.fillStyle = baseFill;
+  rrect(x + 0.08, y + 0.05, 0.84, 0.84, 0.14); ctx.fill();
+  ctx.strokeStyle = edge; ctx.lineWidth = tw.kind === 'gen' ? 0.075 : 0.05; ctx.stroke();
+  if (selTowerId === tw.id){
+    ctx.strokeStyle = '#f0a020'; ctx.lineWidth = 0.09;
+    rrect(x + 0.02, y - 0.01, 0.96, 0.96, 0.16); ctx.stroke();
+  }
+  if (shovelMode){
+    ctx.fillStyle = 'rgba(200,60,40,.25)';
+    rrect(x + 0.08, y + 0.05, 0.84, 0.84, 0.14); ctx.fill();
+  }
+  if (tw.kind === 'ord'){
+    drawChar(ORD_CHARS[tw.key].char, x + 0.5, y + 0.5, 0.56, tw.key === 'tao' ? '#cf4a3a' : '#3b3226', '#fffdf4', 0.06);
+  } else if (tw.kind === 'genchar'){
+    drawChar(tw.key, x + 0.5, y + 0.5, 0.56, tokColor(tw.key), '#fffdf4', 0.06);
+    const bob = Math.sin(run.time * 2.5 + tw.id) * 0.03;
+    drawChar('z', x + 0.72, y + 0.15 + bob, 0.22, '#e08a20', '#fffdf4', 0.03);
+    drawChar('Z', x + 0.84, y + 0.07 - bob, 0.28, '#e08a20', '#fffdf4', 0.03);
+  } else {
+    const g = GENERALS_BY_ID[tw.key];
+    const col = g.tier === 'orange' ? '#d9891a' : '#8a56c2';
+    drawChar(g.chars[0], x + 0.32, y + 0.5, 0.42, col, '#fffdf4', 0.05);
+    drawChar(g.chars[1], x + 0.68, y + 0.5, 0.42, col, '#fffdf4', 0.05);
+  }
+  if (tw.lv > 1) drawChar(String(tw.lv), x + 0.8, y + 0.12, 0.26, tw.lv >= 3 ? '#d94a2a' : '#3b3226', '#fffdf4', 0.04);
+}
+function drawEnemy(e){
+  const d = e.def, size = d.size;
+  ctx.fillStyle = 'rgba(40,30,15,.18)';
+  ctx.beginPath(); ctx.ellipse(e.x, e.y + size * 0.42, size * 0.36, size * 0.12, 0, 0, Math.PI * 2); ctx.fill();
+  let col = d.color;
+  if (e.slowT > 0) col = '#3f7fbf';
+  else if (e.stunT > 0) col = '#9a8a2a';
+  drawChar(d.char, e.x, e.y + 0.03, size, col, '#fff8e0', size * 0.14);
+  const bw = e.boss ? 0.95 : 0.62, bh = e.boss ? 0.1 : 0.08;
+  const bx = e.x - bw / 2, by = e.y - size * 0.62 - bh - 0.06;
+  ctx.fillStyle = 'rgba(40,30,15,.8)';
+  rrect(bx - 0.02, by - 0.02, bw + 0.04, bh + 0.04, 0.04); ctx.fill();
+  const ratio = clamp(e.hp / e.maxHp, 0, 1);
+  ctx.fillStyle = ratio > 0.5 ? '#5bb85b' : ratio > 0.25 ? '#e0a020' : '#d04040';
+  rrect(bx, by, Math.max(0.03, bw * ratio), bh, 0.03); ctx.fill();
+  if (e.rootT > 0) drawChar('定', e.x + 0.34, e.y - 0.3, 0.26, '#8a56c2', '#fffdf4', 0.03);
+  if (e.stunT > 0) drawChar('晕', e.x - 0.34, e.y - 0.3, 0.26, '#c98a2a', '#fffdf4', 0.03);
+  if (e.boss) drawChar(d.name, e.x, by - 0.16, 0.24, '#7a1f1f', '#fffdf4', 0.03);
+}
+function drawDrop(d){
+  const r = 0.18 + Math.sin(run.time * 4 + d.x * 3) * 0.02;
+  ctx.fillStyle = 'rgba(40,30,15,.2)';
+  ctx.beginPath(); ctx.ellipse(d.x, d.y + 0.2, 0.2, 0.07, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#f08a9a'; ctx.beginPath(); ctx.arc(d.x, d.y, r, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#a84a5a'; ctx.lineWidth = 0.04; ctx.stroke();
+  ctx.fillStyle = '#5a9a4a'; ctx.beginPath(); ctx.ellipse(d.x + 0.06, d.y - 0.19, 0.08, 0.04, -0.5, 0, Math.PI * 2); ctx.fill();
+  drawChar('+' + d.amount, d.x, d.y - 0.38, 0.3, '#e06a3a', '#fffdf4', 0.04);
+}
+function drawFx(f){
+  if (f.k === 'dmg' || f.k === 'gain' || f.k === 'text' || f.k === 'leak'){
+    const rise = (1 - clamp(f.ttl / 0.9, 0, 1)) * 0.55 + 0.1;
+    const size = f.size || 0.38;
+    ctx.globalAlpha = clamp(f.ttl * 4, 0, 1);
+    drawChar(String(f.text), f.x, f.y - rise, size, f.color || '#5a3d1e', '#fffdf4', size * 0.16);
+    ctx.globalAlpha = 1;
+  } else if (f.k === 'thrust' || f.k === 'arrow'){
+    const p = clamp(1 - f.ttl / 0.22, 0, 1);
+    const x = f.x0 + (f.x1 - f.x0) * p, y = f.y0 + (f.y1 - f.y0) * p;
+    ctx.globalAlpha = clamp(f.ttl * 5 + 0.25, 0, 1);
+    ctx.strokeStyle = f.color || '#7a5a34'; ctx.lineWidth = f.big ? 0.15 : 0.085; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(f.x0, f.y0); ctx.lineTo(x, y); ctx.stroke();
+    if (f.k === 'arrow'){ ctx.fillStyle = f.color || '#4f7d4a'; ctx.beginPath(); ctx.arc(x, y, 0.1, 0, Math.PI * 2); ctx.fill(); }
+    ctx.globalAlpha = 1;
+  } else if (f.k === 'aoe'){
+    const t = clamp(f.ttl / 0.4, 0, 1);
+    ctx.globalAlpha = 0.2 * t;
+    ctx.fillStyle = f.color || '#e8a33a';
+    ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 0.85 * t;
+    ctx.strokeStyle = f.color || '#e8a33a'; ctx.lineWidth = 0.07;
+    ctx.beginPath(); ctx.arc(f.x, f.y, f.r * (0.7 + 0.3 * (1 - t)), 0, Math.PI * 2); ctx.stroke();
+    ctx.globalAlpha = 1;
+  } else if (f.k === 'bolt'){
+    const t = clamp(f.ttl / 0.45, 0, 1);
+    ctx.globalAlpha = t;
+    ctx.strokeStyle = '#ffd94a'; ctx.lineWidth = 0.09; ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(f.x + 0.15, Math.max(0, f.y - 2.4));
+    ctx.lineTo(f.x - 0.12, f.y - 1.5); ctx.lineTo(f.x + 0.12, f.y - 0.8); ctx.lineTo(f.x, f.y);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255,230,120,.35)';
+    ctx.beginPath(); ctx.arc(f.x, f.y, (f.r || 1) * (0.6 + 0.4 * (1 - t)), 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 1;
+  } else if (f.k === 'sword'){
+    const t = clamp(f.ttl / 0.45, 0, 1);
+    ctx.globalAlpha = t;
+    ctx.strokeStyle = '#5a9ae0'; ctx.lineWidth = 0.07; ctx.lineCap = 'round';
+    for (let i = 0; i < 6; i++){
+      const a = i * 1.05 + run.time * 3, r = f.r * (0.35 + 0.55 * ((i % 3) / 2));
+      const sx = f.x + Math.cos(a) * r, sy = f.y + Math.sin(a) * r * 0.7;
+      ctx.beginPath(); ctx.moveTo(sx - 0.16, sy - 0.3); ctx.lineTo(sx + 0.16, sy + 0.3); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  } else if (f.k === 'merge'){
+    const t = clamp(f.ttl / 0.45, 0, 1);
+    ctx.globalAlpha = t;
+    ctx.strokeStyle = '#f0b63a'; ctx.lineWidth = 0.08;
+    ctx.beginPath(); ctx.arc(f.x, f.y, 0.25 + (1 - t) * 0.55, 0, Math.PI * 2); ctx.stroke();
+    ctx.globalAlpha = 1;
+  } else if (f.k === 'death'){
+    const t = clamp(f.ttl / 0.4, 0, 1);
+    ctx.globalAlpha = 0.5 * t;
+    ctx.fillStyle = '#3a3028';
+    ctx.beginPath(); ctx.arc(f.x, f.y, (f.boss ? 0.55 : 0.34) * (1.2 - t * 0.4), 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 1;
+  } else if (f.k === 'fire'){
+    const t = clamp(f.ttl / 0.7, 0, 1);
+    ctx.globalAlpha = 0.32 * t;
+    ctx.fillStyle = '#e8602a'; ctx.fillRect(0, 0, COLS, ROWS);
+    ctx.globalAlpha = t;
+    for (let i = 0; i < 5; i++) drawChar('火', 1 + i * 2, 2 + (i % 3) * 3 + (1 - t) * 2, 0.8, '#ffb03a', '#b03a10', 0.06);
+    ctx.globalAlpha = 1;
+  } else if (f.k === 'summon'){
+    const t = clamp(f.ttl / 0.4, 0, 1);
+    ctx.globalAlpha = t;
+    ctx.fillStyle = 'rgba(255,225,130,.35)';
+    ctx.fillRect(0, ROWS - 0.5 * t, COLS, 0.5 * t);
+    ctx.globalAlpha = 1;
+  }
+}
+function drawGame(){
+  if (!run || !ctx) return;
+  const cell = view.cell, dpr = view.dpr;
+  ctx.setTransform(cell * dpr, 0, 0, cell * dpr, 0, 0);
+  ctx.clearRect(0, 0, COLS, ROWS);
+  const th = THEMES[run.theme] || THEMES.huaguo;
+  ctx.fillStyle = th.pathB; ctx.fillRect(0, 0, COLS, ROWS);
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) drawCell(c, r, run.grid[r][c], th);
+  drawEndpoints();
+  // 可放置格高亮
+  if (selHand >= 0){
+    ctx.fillStyle = 'rgba(255,220,110,.15)';
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++){
+      if (run.grid[r][c].t === 'B'){ rrect(c + 0.06, r + 0.06, 0.88, 0.88, 0.12); ctx.fill(); }
+    }
+  }
+  if (hoverCell && !run.over && !paused && !codexOpen){
+    const hc = hoverCell.c, hr = hoverCell.r, htw = towerAt(run, hc, hr);
+    ctx.strokeStyle = shovelMode ? '#d04040' : itemMode ? '#8a56c2' : (htw ? '#f0a020' : '#ffffff');
+    ctx.lineWidth = 0.07;
+    rrect(hc + 0.04, hr + 0.04, 0.92, 0.92, 0.14); ctx.stroke();
+  }
+  run.drops.forEach(drawDrop);
+  run.towers.slice().sort(function(a, b){ return a.r - b.r; }).forEach(drawTower);
+  run.enemies.forEach(drawEnemy);
+  run.fx.forEach(drawFx);
+  if (shovelMode){
+    ctx.strokeStyle = 'rgba(200,60,40,.85)'; ctx.lineWidth = 0.05;
+    ctx.strokeRect(0.03, 0.03, COLS - 0.06, ROWS - 0.06);
+  }
+}
+function eventCell(ev){
+  const rect = canvas.getBoundingClientRect();
+  if (!rect.width || !rect.height) return null;
+  const x = (ev.clientX - rect.left) / rect.width * COLS;
+  const y = (ev.clientY - rect.top) / rect.height * ROWS;
+  const c = Math.floor(x), r = Math.floor(y);
+  if (c < 0 || c >= COLS || r < 0 || r >= ROWS) return null;
+  return { c: c, r: r };
+}
+
+/* ---------------- 初始化 ---------------- */
+function init(){
+  canvas = $('game');
+  ctx = canvas.getContext('2d');
+
+  document.addEventListener('click', function(ev){
+    const t = ev.target.closest('[data-act]');
+    if (!t || t.disabled) return;
+    handleAct(t.dataset.act, t.dataset);
+  });
+  $$('.backbtn[data-back]').forEach(function(b){
+    b.addEventListener('click', function(){ openScreen('scrMenu'); });
+  });
+  $('btnStages').addEventListener('click', function(){ openScreen('scrStages'); });
+  $('btnFun').addEventListener('click', function(){ openScreen('scrFun'); });
+  $('btnGenerals').addEventListener('click', function(){ openScreen('scrGenerals'); });
+  $('btnArmory').addEventListener('click', function(){ openScreen('scrArmory'); });
+  $('btnWheel').addEventListener('click', function(){ openScreen('scrWheel'); });
+  $('btnSettings').addEventListener('click', function(){ openScreen('scrSettings'); });
+  $('setMute').addEventListener('click', function(){ handleAct('toggleMute', {}); });
+  $('setReduce').addEventListener('click', function(){ handleAct('toggleReduce', {}); });
+  $('setClear').addEventListener('click', function(){ handleAct('askClear', {}); });
+
+  $('codexClose').addEventListener('click', closeCodex);
+  $('btnPause').addEventListener('click', openPause);
+  $('btnResume').addEventListener('click', resumeGame);
+  $('btnRestart').addEventListener('click', function(){ if (lastPlay) startBattle(lastPlay); });
+  $('btnQuit').addEventListener('click', function(){ openScreen(run && run.mode !== 'stage' ? 'scrFun' : 'scrStages'); });
+  $('btnSpeed').addEventListener('click', function(){ speed = speed === 1 ? 2 : 1; sfx('click'); });
+  $('btnNext').addEventListener('click', function(){
+    if (!run) return;
+    const r = startNextWave(run);
+    if (!r.ok){ toast(r.msg); sfx('error'); } else sfx('click');
+  });
+  $('btnYantai').addEventListener('click', openCodex);
+  $('btnSummon').addEventListener('click', onSummon);
+  $('handRow').addEventListener('click', onHandClick);
+  $('btnActive').addEventListener('click', onActiveClick);
+  $('itemsRow').addEventListener('click', onItemsClick);
+  $('towerPanel').addEventListener('click', onPanelClick);
+
+  $('armPrev').addEventListener('click', function(){ armoryPage--; renderArmory(); sfx('click'); });
+  $('armNext').addEventListener('click', function(){ armoryPage++; renderArmory(); sfx('click'); });
+  $('btnRecycle').addEventListener('click', function(){ recycleMode = !recycleMode; renderArmory(); sfx('click'); });
+
+  $('btnRotateOk').addEventListener('click', function(){
+    allowRotate = true;
+    $('rotateHint').classList.remove('show');
+    updateRotateHint();
+    lastFrame = performance.now() / 1000;
+  });
+
+  canvas.addEventListener('pointerdown', function(ev){
+    if (!run || paused || codexOpen || rotateBlocked || run.over) return;
+    if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+    const cell = eventCell(ev);
+    if (!cell) return;
+    ev.preventDefault();
+    onCell(cell.c, cell.r);
+  });
+  canvas.addEventListener('pointermove', function(ev){
+    if (!run) return;
+    if (ev.pointerType === 'mouse') hoverCell = eventCell(ev);
+  });
+  canvas.addEventListener('pointerleave', function(){ hoverCell = null; });
+  canvas.addEventListener('contextmenu', function(ev){
+    ev.preventDefault();
+    if (cancelSelection()) toast('已取消选择');
+  });
+
+  document.addEventListener('keydown', function(ev){
+    if (!run || $('battle').classList.contains('hidden') || run.over) return;
+    if (ev.key === 'Escape'){
+      if (codexOpen){ closeCodex(); return; }
+      if (modalIsOpen()){ closeModal(); return; }
+      if (cancelSelection()) return;
+      if (paused) resumeGame(); else openPause();
+    } else if (ev.key === 'p' || ev.key === 'P'){
+      if (paused) resumeGame(); else openPause();
+    } else if (ev.key === 'f' || ev.key === 'F'){
+      speed = speed === 1 ? 2 : 1; sfx('click');
+    } else if (ev.key === ' '){
+      ev.preventDefault();
+      if (!paused && !codexOpen && !rotateBlocked && !run.over && !run.inWave){
+        const res = startNextWave(run);
+        if (!res.ok) toast(res.msg);
+      }
+    } else if (ev.key === 'm' || ev.key === 'M'){
+      S.settings.mute = !S.settings.mute; saveMeta();
+      toast(S.settings.mute ? '已静音' : '音效已开');
+    }
+  });
+
+  window.addEventListener('resize', function(){ doLayout(); });
+  window.addEventListener('orientationchange', function(){ setTimeout(doLayout, 120); });
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', function(){ doLayout(); });
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden && run && !run.over && !$('battle').classList.contains('hidden') && !paused && !codexOpen) openPause();
+  });
+
+  document.body.classList.toggle('reduce', !!S.settings.reduce);
+  renderMenu();
+  $('verTag').textContent = 'v' + VERSION;
+
+  // URL 调试参数：?auto=s1..s5|endless|surround|coop|stages|fun|generals|armory|wheel|settings &seed=123 &god=1
+  let Q = null;
+  try { Q = new URLSearchParams(location.search); } catch (e){}
+  if (Q){
+    if (Q.get('seed') != null) forceSeed = (parseInt(Q.get('seed'), 10) >>> 0) || null;
+    forceGod = Q.get('god') === '1';
+    const auto = Q.get('auto');
+    if (auto === 'stages') openScreen('scrStages');
+    else if (auto === 'fun') openScreen('scrFun');
+    else if (auto === 'generals') openScreen('scrGenerals');
+    else if (auto === 'armory') openScreen('scrArmory');
+    else if (auto === 'wheel') openScreen('scrWheel');
+    else if (auto === 'settings') openScreen('scrSettings');
+    else if (auto === 'endless' || auto === 'surround' || auto === 'coop') startBattle({ mode: auto });
+    else if (/^s[1-5]$/.test(auto || '')) startBattle({ mode: 'stage', stageId: auto });
+  }
+}
+init();
+// ===MAIN_END===
+</script>
+</body>
+</html>

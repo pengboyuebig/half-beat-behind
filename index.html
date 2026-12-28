@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060822">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="version" content="0.4.1">
+<meta name="version" content="0.4.2">
 <title>慢半拍 · 萝卜防线</title>
 <style>
 :root{
@@ -474,7 +474,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--c-cyan);outline
       <div class="bestline">星章 <b id="medalInfo">★ 0 / 15</b> · 最佳 <b id="bestTitle">—</b></div>
       <div class="hint" id="menuHint">Enter 进入战役 · 选塔放格 · 塔打的是敌人下一拍的位置</div>
       <a class="xlink" id="linkCue" href="billiards/index.html">新作 · 一杆清台（台球）→</a>
-      <div class="verline" id="verTag">v0.4.1</div>
+      <a class="xlink" id="linkWukong" href="game_wukong/index.html">新作 · 字阵西游（神将文字塔防）→</a>
+      <div class="verline" id="verTag">v0.4.2</div>
     </div>
   </div>
 
@@ -510,7 +511,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--c-cyan);outline
       <div class="set-item"><span class="set-ic">动</span><span class="set-main"><b>减弱动态</b><small>关闭震屏、闪光与界面动画</small></span><button class="toggle" id="setMotion" role="switch" aria-checked="false">关</button></div>
       <div class="set-item"><span class="set-ic">清</span><span class="set-main"><b>清除存档</b><small>关卡进度、星章、成就与全部最佳纪录</small></span><button class="btn danger" id="btnResetSave">清除</button></div>
     </div>
-    <div class="panel-foot">慢半拍 · 萝卜防线 <span id="setVer">v0.4.1</span> · 单文件离线可玩 · 无数据上传</div>
+    <div class="panel-foot">慢半拍 · 萝卜防线 <span id="setVer">v0.4.2</span> · 单文件离线可玩 · 无数据上传</div>
   </div>
 
   <!-- 玩法图鉴 -->
@@ -1216,7 +1217,7 @@ function stateHash(m){
 'use strict';
 const $ = id => document.getElementById(id);
 const stageEl = $('stage'), canvas = $('game'), ctx = canvas.getContext('2d');
-const VERSION = '0.4.1';
+const VERSION = '0.4.2';
 const SAVE_KEY = 'hbb_td_v1';
 const MUTE_KEY = 'hbb_td_mute';
 const BEAT_BASE = 0.46;

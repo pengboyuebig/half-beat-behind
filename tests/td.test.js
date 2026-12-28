@@ -665,3 +665,11 @@ test('主菜单入口：链接到台球新作《一杆清台》', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'billiards', 'index.html'), 'utf8');
   assert.match(html, /<title>[^<]*一杆清台[^<]*<\/title>/, '链接目标应为台球游戏');
 });
+
+test('主菜单入口：链接到西游文字塔防新作《字阵西游》', () => {
+  assert.match(HTML, /<a class="xlink" id="linkWukong" href="game_wukong\/index\.html">[^<]*字阵西游[^<]*<\/a>/);
+  const html = fs.readFileSync(path.join(__dirname, '..', 'game_wukong', 'index.html'), 'utf8');
+  assert.match(html, /<title>[^<]*字阵西游[^<]*<\/title>/, '链接目标应为字阵西游');
+  // 两个外链都使用 .xlink 且不会互相遮挡
+  assert.equal((HTML.match(/class="xlink"/g) || []).length, 2);
+});
